@@ -5958,19 +5958,18 @@
         renderAdminDashboardStats();
     };
 window.refreshCloudConnectionNow = function() {
+    const cloudReady = window.ClubRealtimeSync?.isCloudReady;
     const badge = document.getElementById('cloud-sync-status-badge');
 
     if (badge) {
-        badge.textContent = window.ClubRealtimeSync?.isCloudReady
+        badge.textContent = cloudReady
             ? '🟢 Connecté au serveur du club'
             : '🟡 Mode local — aucune synchronisation entre appareils';
     }
 
     console.log(
         '[Connexion club]',
-        window.ClubRealtimeSync?.isCloudReady
-            ? 'Cloud prêt'
-            : 'Mode local actif'
+        cloudReady ? 'Cloud prêt' : 'Mode local actif'
     );
 };
     window.toggleSidebarCard = function(name) {
