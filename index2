@@ -5957,19 +5957,22 @@
         if (fb) { fb.textContent = `✅ « ${word} » ajouté !`; fb.className = 'text-[11px] font-bold text-saugeDark'; fb.classList.remove('hidden'); }
         renderAdminDashboardStats();
     };
+window.refreshCloudConnectionNow = function() {
+    const badge = document.getElementById('cloud-sync-status-badge');
 
-    window.refreshCloudConnectionNow = function() {
-        const badge = document.getElementById('cloud-sync-status-badge');
-        if (badge) badge.textContent = window.ClubRealtimeSync?.isCloudReady ? '🟢 Connecté au serveur du club' : '🟡 Mode local synchronisé';
-    };
+    if (badge) {
+        badge.textContent = window.ClubRealtimeSync?.isCloudReady
+            ? '🟢 Connecté au serveur du club'
+            : '🟡 Mode local — aucune synchronisation entre appareils';
+    }
 
-    window.toggleSound = function() {
-        soundEnabled = !soundEnabled;
-        localStorage.setItem(STORAGE_KEYS.SOUND, String(soundEnabled));
-        const icon = document.getElementById('sound-icon');
-        if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
-    };
-
+    console.log(
+        '[Connexion club]',
+        window.ClubRealtimeSync?.isCloudReady
+            ? 'Cloud prêt'
+            : 'Mode local actif'
+    );
+};
     window.toggleSidebarCard = function(name) {
         const body = document.getElementById(name === 'recent-games' ? 'sidebar-recent-games-body' : 'online-players-body');
         const btn = document.getElementById(`toggle-${name}-btn`);
