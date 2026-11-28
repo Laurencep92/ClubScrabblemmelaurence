@@ -514,7 +514,7 @@
                     <span>🛡️</span>
                     <span class="hidden sm:inline">Tableau de bord</span>
                 </button>
-                <button type="button" onclick="openBellFromHeader(event)" id="header-invite-bell-btn" title="Notifications & parties prêtes" class="relative p-1.5 rounded-xl bg-lin hover:bg-linDark text-boisDark border border-bois/20 transition text-xs">
+                <button type="button" onclick="openBellFromHeader(event)" id="header-invite-bell-btn" title="Centre de notifications (vos tours de jeu)" class="relative p-1.5 rounded-xl bg-lin hover:bg-linDark text-boisDark border border-bois/20 transition text-xs">
                     <span>🔔</span>
                     <span id="header-invite-bell-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-terracotta text-white text-[9px] font-extrabold flex items-center justify-center shadow animate-bounce">0</span>
                 </button>
@@ -733,14 +733,14 @@
                         </p>
                     </div>
                     <div id="invite-dropdown-wrapper" class="relative shrink-0 self-start">
-                        <button type="button" onclick="toggleInvitationsDropdown(event)" id="invite-bell-btn" title="Notifications & invitations en duel" class="relative w-9 h-9 rounded-xl bg-lin hover:bg-linDark text-boisDark border border-bois/25 text-sm font-semibold shadow-sm transition flex items-center justify-center">
+                        <button type="button" onclick="toggleInvitationsDropdown(event)" id="invite-bell-btn" title="Centre de notifications (vos tours de jeu)" class="relative w-9 h-9 rounded-xl bg-lin hover:bg-linDark text-boisDark border border-bois/25 text-sm font-semibold shadow-sm transition flex items-center justify-center">
                             <span id="invite-bell-icon">🔔</span>
                             <span id="invite-bell-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[17px] h-[17px] px-1 rounded-full bg-terracotta text-white text-[10px] font-extrabold flex items-center justify-center shadow animate-bounce">0</span>
                         </button>
                         <div id="invite-bell-dropdown" class="hidden absolute right-0 mt-2 w-[268px] max-w-[calc(100vw-2rem)] bg-creme border-2 border-ocre rounded-2xl p-2.5 shadow-2xl z-50 space-y-2">
                             <div class="flex items-center justify-between pb-1.5 border-b border-linDark">
                                 <span class="font-serif font-bold text-xs text-boisDark flex items-center gap-1.5">
-                                    <span>🔔</span> Notifications & Duels
+                                    <span>🔔</span> Centre de notifications
                                 </span>
                                 <button type="button" onclick="closeInvitationsDropdown()" class="w-6 h-6 rounded-full bg-lin hover:bg-linDark text-boisDark text-xs font-bold flex items-center justify-center">✕</button>
                             </div>
@@ -1972,947 +1972,335 @@
         import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // CONFIGURATION FIREBASE POUR HÉBERGEMENT VERCEL & MULTI-APPAREILS
-        // =========================================================================
-        const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyDnYmgvxdFbSPpiKeCh4IN6MxkK7-SMZZI",
-            authDomain: "sitescrabblelaurence.firebaseapp.com",
-            projectId: "sitescrabblelaurence",
-            storageBucket: "sitescrabblelaurence.firebasestorage.app",
-            messagingSenderId: "1075470068164",
-            appId: "1:1075470068164:web:f2a44af44905b9c6e0dc91",
-            measurementId: "G-4Z2C7NMZ1N"
-        };
+    // CENTRE DE NOTIFICATIONS : UNIQUEMENT LES TOURS DU JOUEUR + LIEN DIRECT
+    // =========================================================================
+    (function setupTurnOnlyNotificationCenter() {
+        const seenTurnKeys = new Set();
 
-        function isFirebaseConfigFilled(cfg) {
-            if (!cfg || typeof cfg !== 'object') return false;
-            if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return false;
-            return !String(cfg.apiKey).startsWith('VOTRE_') && !String(cfg.projectId).startsWith('VOTRE_');
+        // Récupère toutes les parties en cours (Cloud + stockage local + partie active)
+        function collectAllActiveGames() {
+            const byId = new Map();
+
+            const registerGame = (g) => {
+                if (!g || !g.id) return;
+                const prev = byId.get(g.id);
+                const gTime = Number(g.updatedAt || g.syncedAt || g.startedAt || 0);
+                const pTime = prev ? Number(prev.updatedAt || prev.syncedAt || prev.startedAt || 0) : -1;
+                const gVer = Number(g.stateVersion || g.turnNumber || 0);
+                const pVer = prev ? Number(prev.stateVersion || prev.turnNumber || 0) : -1;
+                if (!prev || gVer > pVer || (gVer === pVer && gTime >= pTime)) {
+                    byId.set(g.id, g);
+                }
+            };
+
+            try {
+                const localRecent = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECENT) || '[]');
+                if (Array.isArray(localRecent)) localRecent.forEach(registerGame);
+            } catch (e) {}
+
+            if (Array.isArray(cloudRecentGamesCache)) {
+                cloudRecentGamesCache.forEach(registerGame);
+            }
+
+            if (typeof gameState !== 'undefined' && gameState && gameState.id && Array.isArray(gameState.players) && gameState.players.length > 0) {
+                registerGame(gameState);
+            }
+
+            return Array.from(byId.values());
         }
 
-        window.ClubRealtimeSync = {
-            ready: false,
-            initPromise: null,
-            lastError: null,
-            missingFirebaseConfig: false,
-            db: null,
-            auth: null,
-            user: null,
-            appId: typeof __app_id !== 'undefined' ? __app_id : 'club-scrabble-laurence',
-            unsubscribeRoom: null,
-            unsubscribeAllRooms: null,
-            unsubscribePresence: null,
-            unsubscribeMembers: null,
-            unsubscribeGames: null,
-            unsubscribeCustomWords: null,
-            unsubscribeContestedWords: null,
-            unsubscribeClubImages: null,
-            unsubscribeInvitations: null,
-            presenceTimer: null,
-            currentPresenceId: null,
+        // Vérifie si c'est actuellement au tour du joueur connecté dans une partie donnée
+        function isMyTurnInGame(game) {
+            if (!game || game.gameOver) return false;
+            const players = Array.isArray(game.players) ? game.players : [];
+            if (players.length === 0) return false;
 
-            updateWarningBanner() {
-                const warnEl = document.getElementById('vercel-firebase-warning');
-                if (warnEl) {
-                    warnEl.classList.toggle('hidden', !this.missingFirebaseConfig);
-                }
-                const badge = document.getElementById('cloud-sync-status-badge');
-                if (badge) {
-                    if (this.ready && this.db) {
-                        badge.textContent = '🟢 Synchronisé sur tous vos appareils';
-                        badge.className = 'px-2 py-0.5 rounded-full bg-sauge/15 text-saugeDark font-bold';
-                    } else if (this.lastError) {
-                        badge.textContent = '🟠 Mode local uniquement';
-                        badge.className = 'px-2 py-0.5 rounded-full bg-terracotta/15 text-terracotta font-bold';
+            const idx = Number(game.currentPlayerIndex || 0);
+            const activePlayer = players[idx];
+            if (!activePlayer || activePlayer.isAI) return false;
+
+            const myKey = typeof getCurrentUserKey === 'function' ? getCurrentUserKey() : 'guest';
+            const myNameNorm = typeof normalizeMemberLoginKey === 'function'
+                ? normalizeMemberLoginKey(getCurrentUserDisplayName())
+                : '';
+
+            if (activePlayer.ownerKey && activePlayer.ownerKey === myKey) {
+                return true;
+            }
+
+            const activeNameNorm = typeof normalizeMemberLoginKey === 'function'
+                ? normalizeMemberLoginKey(activePlayer.name || '')
+                : '';
+
+            if (myKey === 'guest') {
+                return (!game.ownerKey || game.ownerKey === 'guest') && (activeNameNorm === 'invite' || idx === 0);
+            }
+
+            if (myNameNorm && activeNameNorm && activeNameNorm === myNameNorm) {
+                return true;
+            }
+
+            if (game.mode === 'solo' && game.ownerKey === myKey && idx === 0) {
+                return true;
+            }
+
+            return false;
+        }
+
+        function escapeNotifHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Construit la liste HTML des notifications (uniquement les tours du joueur)
+        function buildTurnNotificationsMarkup(turnGames) {
+            if (!turnGames.length) {
+                return '<p class="text-[11px] text-bois/75 italic text-center py-3">Aucune notification : ce n\'est votre tour dans aucune partie.</p>';
+            }
+
+            const myNameNorm = typeof normalizeMemberLoginKey === 'function'
+                ? normalizeMemberLoginKey(getCurrentUserDisplayName())
+                : '';
+
+            return turnGames.map((g) => {
+                const isCurrent = typeof gameState !== 'undefined' && gameState && gameState.id === g.id;
+                const opponents = (g.players || [])
+                    .filter(p => p && normalizeMemberLoginKey(p.name || '') !== myNameNorm)
+                    .map(p => p.name)
+                    .filter(Boolean);
+                const title = g.roomName
+                    ? `Salon ${g.roomName}`
+                    : (g.title || (opponents.length ? `Contre ${opponents.join(', ')}` : 'Partie du Club'));
+                const safeId = escapeNotifHtml(g.id);
+                const safeRoom = escapeNotifHtml(g.roomCode || '');
+                const turnNum = Number(g.turnNumber || 1);
+                const subtitle = opponents.length
+                    ? `Adversaire : ${escapeNotifHtml(opponents.join(', '))} • Tour ${turnNum}`
+                    : `Tour ${turnNum}`;
+
+                return `
+                    <div onclick="goToNotificationGame('${safeId}', '${safeRoom}')" class="p-2.5 rounded-xl bg-white hover:bg-sauge/10 border ${isCurrent ? 'border-sauge' : 'border-linDark hover:border-sauge'} shadow-sm cursor-pointer transition space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-serif font-bold text-xs text-boisDark truncate">${escapeNotifHtml(title)}</p>
+                                <p class="text-[10.5px] text-bois/80 truncate">${subtitle}</p>
+                            </div>
+                            <span class="px-1.5 py-0.5 rounded-full bg-sauge/15 text-saugeDark text-[9.5px] font-bold shrink-0">À vous</span>
+                        </div>
+                        <a href="#partie-${safeId}" onclick="event.preventDefault(); event.stopPropagation(); goToNotificationGame('${safeId}', '${safeRoom}');" class="w-full py-1.5 px-2.5 rounded-lg bg-sauge hover:bg-saugeDark text-white text-[11px] font-bold flex items-center justify-center gap-1 transition">
+                            <span>▶</span>
+                            <span>${isCurrent ? 'Afficher cette partie' : 'Aller à la partie'}</span>
+                        </a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Met à jour les badges et le contenu du centre de notifications
+        window.refreshTurnNotifications = function() {
+            try {
+                const allGames = collectAllActiveGames();
+                const turnGames = allGames
+                    .filter(isMyTurnInGame)
+                    .sort((a, b) => Number(b.updatedAt || b.startedAt || 0) - Number(a.updatedAt || a.startedAt || 0));
+
+                const count = turnGames.length;
+                const markup = buildTurnNotificationsMarkup(turnGames);
+
+                const listEl = document.getElementById('invite-dropdown-list');
+                if (listEl) listEl.innerHTML = markup;
+
+                const mobileListEl = document.getElementById('mobile-turn-notif-list');
+                if (mobileListEl) mobileListEl.innerHTML = markup;
+
+                ['invite-bell-badge', 'header-invite-bell-badge'].forEach((badgeId) => {
+                    const badge = document.getElementById(badgeId);
+                    if (!badge) return;
+                    if (count > 0) {
+                        badge.textContent = String(count);
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.textContent = '0';
+                        badge.classList.add('hidden');
                     }
-                }
-            },
-
-            async init() {
-                if (this.ready && this.db) return true;
-                if (this.initPromise) return this.initPromise;
-
-                this.initPromise = (async () => {
-                    try {
-                        let config = null;
-                        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                            config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-                            this.missingFirebaseConfig = false;
-                        } else if (isFirebaseConfigFilled(FIREBASE_CONFIG)) {
-                            config = FIREBASE_CONFIG;
-                            this.missingFirebaseConfig = false;
-                        } else {
-                            this.missingFirebaseConfig = true;
-                            this.updateWarningBanner();
-                            return false;
-                        }
-
-                        const app = initializeApp(config);
-                        this.auth = getAuth(app);
-                        this.db = getFirestore(app);
-
-                        try {
-                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                                await signInWithCustomToken(this.auth, __initial_auth_token);
-                            } else {
-                                await signInAnonymously(this.auth);
-                            }
-                            this.user = this.auth.currentUser;
-                        } catch (authErr) {
-                            this.lastError = authErr?.code || authErr?.message || 'auth_error';
-                        }
-
-                        this.ready = Boolean(this.db);
-                        this.updateWarningBanner();
-
-                        if (this.ready) {
-                            this.startMembersListener();
-                            this.startGamesListener();
-                            this.startAllRoomsListener();
-                            this.startCustomWordsListener();
-                            this.startContestedWordsListener();
-                            this.startClubImagesListener();
-                            this.startInvitationsListener();
-                            await this.syncAllMembersNow();
-                        }
-                        return this.ready;
-                    } catch (e) {
-                        this.lastError = e?.message || 'init_error';
-                        this.updateWarningBanner();
-                        if (typeof window.renderOnlinePlayersList === 'function') {
-                            window.renderOnlinePlayersList([]);
-                        }
-                        return false;
-                    } finally {
-                        this.initPromise = null;
-                    }
-                })();
-
-                return this.initPromise;
-            },
-
-            getRoomRef(code) {
-                const normalizedCode = String(code || '').trim().toUpperCase();
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'private_rooms', normalizedCode);
-            },
-
-            getRoomsColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'private_rooms');
-            },
-
-            getOnlinePlayerRef(playerId) {
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'online_players', String(playerId));
-            },
-
-            getOnlinePlayersColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'online_players');
-            },
-
-            getMemberRef(username) {
-                const key = String(username || '').trim().toLowerCase()
-                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                    .replace(/[^a-z0-9]/g, '');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'club_members', key);
-            },
-
-            getMembersColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'club_members');
-            },
-
-            getGameRef(gameId) {
-                const key = String(gameId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'recent_games', key);
-            },
-
-            getGamesColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'recent_games');
-            },
-
-            getCustomWordRef(word) {
-                const key = String(word || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'custom_ods_words', key);
-            },
-
-            getCustomWordsColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'custom_ods_words');
-            },
-
-            getContestedWordRef(word) {
-                const key = String(word || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'contested_ods_words', key);
-            },
-
-            getContestedWordsColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'contested_ods_words');
-            },
-
-            getClubImageRef(key) {
-                const clean = String(key || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'club_images', clean);
-            },
-
-            getClubImagesColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'club_images');
-            },
-
-            getInvitationRef(inviteId) {
-                const clean = String(inviteId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'game_invitations', clean);
-            },
-
-            getInvitationsColRef() {
-                return collection(this.db, 'artifacts', this.appId, 'public', 'data', 'game_invitations');
-            },
-
-            async sendGameInvitation(inviteObj) {
-                if (!inviteObj || !inviteObj.id) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await setDoc(this.getInvitationRef(inviteObj.id), inviteObj);
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async removeGameInvitation(inviteId) {
-                if (!inviteId) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await deleteDoc(this.getInvitationRef(inviteId));
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            startInvitationsListener() {
-                if (!this.db || this.unsubscribeInvitations) return;
-                this.unsubscribeInvitations = onSnapshot(this.getInvitationsColRef(), (snapshot) => {
-                    const now = Date.now();
-                    const list = [];
-                    snapshot.forEach(d => {
-                        const val = d.data();
-                        if (val && val.id && (!val.createdAt || (now - val.createdAt) < 15 * 60 * 1000)) {
-                            list.push(val);
-                        }
-                    });
-                    if (typeof window.handleIncomingInvitationsSnapshot === 'function') {
-                        window.handleIncomingInvitationsSnapshot(list);
-                    }
-                }, () => {});
-            },
-
-            async saveClubImage(key, dataUrl) {
-                if (!key || !dataUrl) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await setDoc(this.getClubImageRef(key), {
-                        key: String(key),
-                        dataUrl: String(dataUrl),
-                        updatedAt: Date.now()
-                    });
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async clearAllClubImages() {
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    const snap = await getDocs(this.getClubImagesColRef());
-                    const tasks = [];
-                    snap.forEach(d => tasks.push(deleteDoc(d.ref)));
-                    await Promise.all(tasks);
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            startClubImagesListener() {
-                if (!this.db || this.unsubscribeClubImages) return;
-                this.unsubscribeClubImages = onSnapshot(this.getClubImagesColRef(), (snapshot) => {
-                    const map = {};
-                    snapshot.forEach(d => {
-                        const val = d.data();
-                        if (val && val.key && val.dataUrl) {
-                            map[val.key] = val.dataUrl;
-                        }
-                    });
-                    if (typeof window.mergeCloudClubImages === 'function') {
-                        window.mergeCloudClubImages(map);
-                    }
-                }, () => {});
-            },
-
-            async saveFullDictionaryChunks(wordsArray) {
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    const CHUNK_SIZE = 25000;
-                    const totalChunks = Math.ceil(wordsArray.length / CHUNK_SIZE);
-                    const manifestRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'ods_dictionary_chunks', 'manifest');
-                    await setDoc(manifestRef, {
-                        totalChunks,
-                        totalWords: wordsArray.length,
-                        updatedAt: Date.now()
-                    });
-                    for (let i = 0; i < totalChunks; i++) {
-                        const slice = wordsArray.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-                        const chunkRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'ods_dictionary_chunks', `chunk_${i}`);
-                        await setDoc(chunkRef, {
-                            index: i,
-                            words: slice
-                        });
-                    }
-                    return true;
-                } catch (e) {
-                    console.error('Erreur sauvegarde dictionnaire Firebase :', e);
-                    return false;
-                }
-            },
-
-            async loadFullDictionaryChunks() {
-                const ok = await this.init();
-                if (!ok || !this.db) return null;
-                try {
-                    const manifestRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'ods_dictionary_chunks', 'manifest');
-                    const manifestSnap = await getDoc(manifestRef);
-                    if (!manifestSnap.exists()) return null;
-                    const { totalChunks } = manifestSnap.data();
-                    const allWords = [];
-                    for (let i = 0; i < totalChunks; i++) {
-                        const chunkRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'ods_dictionary_chunks', `chunk_${i}`);
-                        const chunkSnap = await getDoc(chunkRef);
-                        if (chunkSnap.exists() && Array.isArray(chunkSnap.data().words)) {
-                            allWords.push(...chunkSnap.data().words);
-                        }
-                    }
-                    return allWords;
-                } catch (e) {
-                    console.error('Erreur chargement dictionnaire Firebase :', e);
-                    return null;
-                }
-            },
-
-            async saveCustomOdsWord(entryObj) {
-                if (!entryObj || !entryObj.word) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await setDoc(this.getCustomWordRef(entryObj.word), entryObj);
-                    await deleteDoc(this.getContestedWordRef(entryObj.word)).catch(() => {});
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async saveContestedOdsWord(word) {
-                const clean = String(word || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
-                if (!clean) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await setDoc(this.getContestedWordRef(clean), { word: clean, contestedAt: Date.now() });
-                    await deleteDoc(this.getCustomWordRef(clean)).catch(() => {});
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            startCustomWordsListener() {
-                if (!this.db || this.unsubscribeCustomWords) return;
-                this.unsubscribeCustomWords = onSnapshot(this.getCustomWordsColRef(), (snapshot) => {
-                    const list = [];
-                    snapshot.forEach(d => {
-                        const val = d.data();
-                        if (val && val.word) list.push(val);
-                    });
-                    if (typeof window.mergeCloudCustomOdsWords === 'function') {
-                        window.mergeCloudCustomOdsWords(list);
-                    }
-                }, () => {});
-            },
-
-            startContestedWordsListener() {
-                if (!this.db || this.unsubscribeContestedWords) return;
-                this.unsubscribeContestedWords = onSnapshot(this.getContestedWordsColRef(), (snapshot) => {
-                    const list = [];
-                    snapshot.forEach(d => {
-                        const val = d.data();
-                        if (val && val.word) list.push(val.word);
-                    });
-                    if (typeof window.mergeCloudContestedOdsWords === 'function') {
-                        window.mergeCloudContestedOdsWords(list);
-                    }
-                }, () => {});
-            },
-
-            async saveMemberAccount(memberObj) {
-                if (!memberObj || !memberObj.username) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await setDoc(this.getMemberRef(memberObj.username), {
-                        username: String(memberObj.username).trim(),
-                        avatar: String(memberObj.avatar || 'pooky'),
-                        password: String(memberObj.password || ''),
-                        secretQuestion: String(memberObj.secretQuestion || ''),
-                        secretAnswer: String(memberObj.secretAnswer || ''),
-                        updatedAt: Date.now()
-                    });
-                    return true;
-                } catch (e) {
-                    this.lastError = e?.code || e?.message || 'save_member_error';
-                    this.updateWarningBanner();
-                    return false;
-                }
-            },
-
-            async findMemberByUsername(rawUsername) {
-                const rawLower = String(rawUsername || '').trim().toLowerCase();
-                const key = rawLower
-                    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                    .replace(/[^a-z0-9]/g, '');
-                if (!key && !rawLower) return null;
-
-                const ok = await this.init();
-                if (!ok || !this.db) {
-                    this.updateWarningBanner();
-                    return null;
-                }
-
-                const candidateAppIds = Array.from(new Set([
-                    this.appId,
-                    'club-scrabble-laurence',
-                    'default-app-id',
-                    'sitescrabblelaurence',
-                    'club-de-lettres-laurence'
-                ].filter(Boolean)));
-
-                const candidateDocRefs = [];
-                if (key) {
-                    candidateAppIds.forEach(aid => {
-                        candidateDocRefs.push(doc(this.db, 'artifacts', aid, 'public', 'data', 'club_members', key));
-                    });
-                    candidateDocRefs.push(doc(this.db, 'club_members', key));
-                    candidateDocRefs.push(doc(this.db, 'members', key));
-                    candidateDocRefs.push(doc(this.db, 'users', key));
-                }
-                if (rawLower && rawLower !== key) {
-                    candidateAppIds.forEach(aid => {
-                        candidateDocRefs.push(doc(this.db, 'artifacts', aid, 'public', 'data', 'club_members', rawLower));
-                    });
-                    candidateDocRefs.push(doc(this.db, 'club_members', rawLower));
-                }
-
-                let bestMatch = null;
-                let hadPermissionOrReadError = false;
-
-                const isMatchingMemberDoc = (docId, d) => {
-                    if (!d || typeof d !== 'object') return false;
-                    const docIdRaw = String(docId || '').trim().toLowerCase();
-                    const docIdNorm = docIdRaw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-                    const candidateNames = [d.username, d.pseudo, d.identifiant, d.name, d.displayName]
-                        .filter(Boolean)
-                        .map(v => String(v).trim().toLowerCase());
-                    return (
-                        (key && (docIdNorm === key || candidateNames.some(n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') === key))) ||
-                        (rawLower && (docIdRaw === rawLower || candidateNames.includes(rawLower)))
-                    );
-                };
-
-                const normalizeFoundMember = (docId, d) => ({
-                    ...d,
-                    username: String(d.username || d.pseudo || d.identifiant || d.name || docId).trim(),
-                    password: String(d.password || d.motDePasse || d.mdp || ''),
-                    avatar: String(d.avatar || d.avatarKey || 'pooky'),
-                    secretQuestion: String(d.secretQuestion || d.questionSecrete || ''),
-                    secretAnswer: String(d.secretAnswer || d.reponseSecrete || '')
                 });
 
-                for (const ref of candidateDocRefs) {
-                    try {
-                        const snap = await getDoc(ref);
-                        if (snap.exists()) {
-                            const normalized = normalizeFoundMember(snap.id, snap.data());
-                            if (!bestMatch || (normalized.updatedAt || 0) >= (bestMatch.updatedAt || 0)) {
-                                bestMatch = normalized;
-                            }
+                // Joue la clochette uniquement lorsqu'un nouveau tour arrive
+                let hasNewTurn = false;
+                turnGames.forEach((g) => {
+                    const key = `${g.id}:${Number(g.turnNumber || 1)}:${Number(g.currentPlayerIndex || 0)}`;
+                    if (!seenTurnKeys.has(key)) {
+                        seenTurnKeys.add(key);
+                        if (!(typeof gameState !== 'undefined' && gameState && gameState.id === g.id && Number(g.turnNumber || 1) === 1)) {
+                            hasNewTurn = true;
                         }
-                    } catch (e) {
-                        this.lastError = e?.code || e?.message || 'find_member_doc_error';
-                        hadPermissionOrReadError = true;
+                    }
+                });
+                if (hasNewTurn && typeof playNotificationBellSound === 'function') {
+                    playNotificationBellSound();
+                }
+            } catch (e) {}
+        };
+
+        // Ouvre directement la partie correspondant à la notification cliquée
+        window.goToNotificationGame = async function(gameId, roomCode) {
+            try {
+                if (typeof closeInvitationsDropdown === 'function') closeInvitationsDropdown();
+                const mobilePop = document.getElementById('mobile-turn-notif-popover');
+                if (mobilePop) mobilePop.classList.add('hidden');
+
+                ['welcome-modal', 'lobby-modal', 'recent-games-modal', 'account-modal', 'setup-modal', 'save-modal', 'mobile-drawer-modal'].forEach((id) => {
+                    if (typeof closeModal === 'function') closeModal(id);
+                });
+
+                if (typeof gameState !== 'undefined' && gameState && gameState.id === gameId) {
+                    if (typeof showToast === 'function') showToast('C\'est à votre tour dans cette partie !', 'success');
+                    const boardEl = document.getElementById('scrabble-board');
+                    if (boardEl) boardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
+                // Utilise la fonction native de reprise de partie si disponible
+                const nativeLoader =
+                    (typeof window.resumeRecentGame === 'function' && window.resumeRecentGame) ||
+                    (typeof window.loadRecentGame === 'function' && window.loadRecentGame) ||
+                    (typeof window.openRecentGame === 'function' && window.openRecentGame) ||
+                    (typeof window.loadSavedRecentGame === 'function' && window.loadSavedRecentGame);
+
+                if (nativeLoader) {
+                    await nativeLoader(gameId);
+                    window.refreshTurnNotifications();
+                    return;
+                }
+
+                // Fallback complet si aucun chargeur global de ce nom n'est exposé
+                const allGames = collectAllActiveGames();
+                let targetGame = allGames.find(g => g.id === gameId);
+
+                if (!targetGame && roomCode && window.ClubRealtimeSync && typeof window.ClubRealtimeSync.fetchRoom === 'function') {
+                    const roomData = await window.ClubRealtimeSync.fetchRoom(roomCode);
+                    if (roomData && roomData.gameState) {
+                        targetGame = roomData.gameState;
                     }
                 }
 
-                if (!bestMatch) {
-                    const candidateColRefs = [
-                        ...candidateAppIds.map(aid => collection(this.db, 'artifacts', aid, 'public', 'data', 'club_members')),
-                        collection(this.db, 'club_members'),
-                        collection(this.db, 'members'),
-                        collection(this.db, 'users')
-                    ];
+                if (!targetGame) {
+                    if (typeof showToast === 'function') showToast('Impossible de retrouver cette partie.', 'error');
+                    return;
+                }
 
-                    for (const colRef of candidateColRefs) {
-                        try {
-                            const snap = await getDocs(colRef);
-                            snap.forEach((docSnap) => {
-                                const d = docSnap.data();
-                                if (isMatchingMemberDoc(docSnap.id, d)) {
-                                    const normalized = normalizeFoundMember(docSnap.id, d);
-                                    if (!bestMatch || (normalized.updatedAt || 0) >= (bestMatch.updatedAt || 0)) {
-                                        bestMatch = normalized;
-                                    }
-                                }
-                            });
-                            if (bestMatch) break;
-                        } catch (e) {
-                            this.lastError = e?.code || e?.message || 'find_member_col_error';
-                            hadPermissionOrReadError = true;
-                        }
+                gameState = JSON.parse(JSON.stringify(targetGame));
+                tempPlacements = [];
+                selectedRackIndex = null;
+
+                if (gameState.mode === 'room' && gameState.roomCode && window.ClubRealtimeSync && typeof window.ClubRealtimeSync.watchRoom === 'function') {
+                    activeRoomWatchCode = gameState.roomCode;
+                    if (typeof watchActivePrivateRoom === 'function') {
+                        watchActivePrivateRoom(gameState.roomCode);
                     }
                 }
 
-                if (hadPermissionOrReadError) {
-                    this.updateWarningBanner();
-                }
+                if (typeof renderBoard === 'function') renderBoard();
+                if (typeof renderRack === 'function') renderRack();
+                if (typeof renderScoreboard === 'function') renderScoreboard();
+                if (typeof renderHistory === 'function') renderHistory();
+                if (typeof updateTurnStatus === 'function') updateTurnStatus();
+                if (typeof updateBagCount === 'function') updateBagCount();
+                if (typeof updateLiveScorePreview === 'function') updateLiveScorePreview();
 
-                return bestMatch;
-            },
-
-            async deleteMemberAccount(username) {
-                if (!username) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    const candidateAppIds = Array.from(new Set([
-                        this.appId,
-                        'club-scrabble-laurence',
-                        'default-app-id',
-                        'sitescrabblelaurence'
-                    ].filter(Boolean)));
-                    const key = String(username).trim().toLowerCase()
-                        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-                        .replace(/[^a-z0-9]/g, '');
-                    for (const aid of candidateAppIds) {
-                        try {
-                            await deleteDoc(doc(this.db, 'artifacts', aid, 'public', 'data', 'club_members', key));
-                        } catch (subErr) {}
-                    }
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async syncAllMembersNow() {
-                const ok = await this.init();
-                if (!ok || !this.db) return [];
-                try {
-                    const candidateAppIds = Array.from(new Set([
-                        this.appId,
-                        'club-scrabble-laurence',
-                        'default-app-id',
-                        'sitescrabblelaurence',
-                        'club-de-lettres-laurence'
-                    ].filter(Boolean)));
-
-                    const candidateColRefs = [
-                        ...candidateAppIds.map(aid => collection(this.db, 'artifacts', aid, 'public', 'data', 'club_members')),
-                        collection(this.db, 'club_members'),
-                        collection(this.db, 'members'),
-                        collection(this.db, 'users')
-                    ];
-
-                    const cloudMembersMap = new Map();
-                    for (const colRef of candidateColRefs) {
-                        try {
-                            const snap = await getDocs(colRef);
-                            snap.forEach((docSnap) => {
-                                const d = docSnap.data();
-                                const uname = String(d?.username || d?.pseudo || d?.identifiant || d?.name || docSnap.id || '').trim();
-                                if (d && uname) {
-                                    const normalized = {
-                                        ...d,
-                                        username: uname,
-                                        password: String(d.password || d.motDePasse || d.mdp || ''),
-                                        avatar: String(d.avatar || d.avatarKey || 'pooky'),
-                                        secretQuestion: String(d.secretQuestion || d.questionSecrete || ''),
-                                        secretAnswer: String(d.secretAnswer || d.reponseSecrete || '')
-                                    };
-                                    const k = uname.toLowerCase();
-                                    const prev = cloudMembersMap.get(k);
-                                    if (!prev || (normalized.updatedAt || 0) >= (prev.updatedAt || 0)) {
-                                        cloudMembersMap.set(k, normalized);
-                                    }
-                                }
-                            });
-                        } catch (subErr) {}
-                    }
-
-                    try {
-                        const roomsSnap = await getDocs(this.getRoomsColRef());
-                        roomsSnap.forEach((docSnap) => {
-                            const r = docSnap.data();
-                            (r?.players || []).forEach(p => {
-                                if (p && !p.isAI && p.name && p.name !== 'Invité' && p.name !== 'Mme Laurence') {
-                                    const k = String(p.name).trim().toLowerCase();
-                                    if (!cloudMembersMap.has(k)) {
-                                        cloudMembersMap.set(k, {
-                                            username: p.name,
-                                            avatar: p.avatar || 'pooky',
-                                            updatedAt: r.updatedAt || 0
-                                        });
-                                    }
-                                }
-                            });
-                        });
-                    } catch (roomErr) {}
-
-                    const cloudMembers = Array.from(cloudMembersMap.values());
-                    if (typeof window.mergeCloudMembers === 'function') {
-                        window.mergeCloudMembers(cloudMembers);
-                    }
-                    return cloudMembers;
-                } catch (e) {
-                    this.lastError = e?.code || e?.message || 'fetch_members_error';
-                    this.updateWarningBanner();
-                    return [];
-                }
-            },
-
-            startMembersListener() {
-                if (!this.db || this.unsubscribeMembers) return;
-                this.unsubscribeMembers = onSnapshot(
-                    this.getMembersColRef(),
-                    (snapshot) => {
-                        const cloudMembers = [];
-                        snapshot.forEach((docSnap) => {
-                            const d = docSnap.data();
-                            if (d && d.username) cloudMembers.push(d);
-                        });
-                        if (typeof window.mergeCloudMembers === 'function') {
-                            window.mergeCloudMembers(cloudMembers);
-                        }
-                    },
-                    (err) => {
-                        this.lastError = err?.code || err?.message || 'listen_members_error';
-                        this.updateWarningBanner();
-                    }
-                );
-            },
-
-            async saveRecentGame(snapshotObj) {
-                if (!snapshotObj || !snapshotObj.id) return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    const cleanDoc = {
-                        id: String(snapshotObj.id),
-                        title: String(snapshotObj.title || 'Partie du Club'),
-                        dateStr: String(snapshotObj.dateStr || ''),
-                        mode: String(snapshotObj.mode || 'solo'),
-                        ownerKey: String(snapshotObj.ownerKey || 'guest'),
-                        participantKeys: Array.isArray(snapshotObj.participantKeys) ? snapshotObj.participantKeys : [],
-                        currentPlayerIndex: Number(snapshotObj.currentPlayerIndex || 0),
-                        turnNumber: Number(snapshotObj.turnNumber || 1),
-                        gameOver: Boolean(snapshotObj.gameOver),
-                        startedAt: Number(snapshotObj.startedAt || Date.now()),
-                        updatedAt: Number(snapshotObj.updatedAt || Date.now()),
-                        syncedAt: Date.now(),
-                        playersSummary: Array.isArray(snapshotObj.players)
-                            ? snapshotObj.players.map(p => ({ name: p.name, avatar: p.avatar, score: p.score }))
-                            : [],
-                        stateJson: JSON.stringify(snapshotObj)
-                    };
-                    await setDoc(this.getGameRef(snapshotObj.id), cleanDoc);
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async syncAllGamesNow() {
-                const ok = await this.init();
-                if (!ok || !this.db) return [];
-                try {
-                    const snap = await getDocs(this.getGamesColRef());
-                    const cloudGames = [];
-                    snap.forEach((docSnap) => {
-                        const d = docSnap.data();
-                        if (d && d.id) {
-                            if (d.stateJson) {
-                                try {
-                                    const parsed = JSON.parse(d.stateJson);
-                                    cloudGames.push({ ...parsed, updatedAt: d.updatedAt || parsed.updatedAt || Date.now() });
-                                } catch (e) {}
-                            } else {
-                                cloudGames.push(d);
-                            }
-                        }
-                    });
-                    if (typeof window.mergeCloudRecentGames === 'function') {
-                        window.mergeCloudRecentGames(cloudGames);
-                    }
-                    return cloudGames;
-                } catch (e) {
-                    return [];
-                }
-            },
-
-            startGamesListener() {
-                if (!this.db || this.unsubscribeGames) return;
-                this.unsubscribeGames = onSnapshot(
-                    this.getGamesColRef(),
-                    (snapshot) => {
-                        const cloudGames = [];
-                        snapshot.forEach((docSnap) => {
-                            const d = docSnap.data();
-                            if (d && d.id) {
-                                if (d.stateJson) {
-                                    try {
-                                        const parsed = JSON.parse(d.stateJson);
-                                        cloudGames.push({ ...parsed, updatedAt: d.updatedAt || parsed.updatedAt || Date.now() });
-                                    } catch (e) {}
-                                } else {
-                                    cloudGames.push(d);
-                                }
-                            }
-                        });
-                        if (typeof window.mergeCloudRecentGames === 'function') {
-                            window.mergeCloudRecentGames(cloudGames);
-                        }
-                    },
-                    () => {}
-                );
-            },
-
-            getMemberSavesRef(ownerKey) {
-                const cleanKey = String(ownerKey || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_');
-                return doc(this.db, 'artifacts', this.appId, 'public', 'data', 'member_manual_saves', cleanKey);
-            },
-
-            async saveMemberManualSlots(ownerKey, slotsArray) {
-                if (!ownerKey || ownerKey === 'guest') return false;
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                try {
-                    await setDoc(this.getMemberSavesRef(ownerKey), {
-                        ownerKey: String(ownerKey),
-                        slotsJson: JSON.stringify(slotsArray || []),
-                        updatedAt: Date.now()
-                    });
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async loadMemberManualSlots(ownerKey) {
-                if (!ownerKey || ownerKey === 'guest') return null;
-                const ok = await this.init();
-                if (!ok || !this.db) return null;
-                try {
-                    const snap = await getDoc(this.getMemberSavesRef(ownerKey));
-                    if (!snap.exists()) return null;
-                    const data = snap.data();
-                    if (data && data.slotsJson) {
-                        return JSON.parse(data.slotsJson);
-                    }
-                    return null;
-                } catch (e) {
-                    return null;
-                }
-            },
-
-            startAllRoomsListener() {
-                if (!this.db || this.unsubscribeAllRooms) return;
-                this.unsubscribeAllRooms = onSnapshot(
-                    this.getRoomsColRef(),
-                    (snapshot) => {
-                        const rooms = [];
-                        snapshot.forEach((docSnap) => {
-                            const d = docSnap.data();
-                            if (d && d.roomCode) rooms.push(d);
-                        });
-                        if (typeof window.handleAllRoomsSnapshot === 'function') {
-                            window.handleAllRoomsSnapshot(rooms);
-                        }
-                    },
-                    () => {}
-                );
-            },
-
-            async upsertPresence(playerData) {
-                if (!playerData || !playerData.playerId) return false;
-                this.currentPresenceId = playerData.playerId;
-                const ok = await this.init();
-                if (!ok || !this.db) {
-                    if (typeof window.renderOnlinePlayersList === 'function') {
-                        window.renderOnlinePlayersList([]);
-                    }
-                    return false;
-                }
-                const payload = {
-                    playerId: String(playerData.playerId),
-                    name: String(playerData.name || 'Invité'),
-                    avatarKey: String(playerData.avatarKey || 'pooky'),
-                    status: String(playerData.status || 'Dans le hall'),
-                    lastSeen: Date.now()
-                };
-                try {
-                    await setDoc(this.getOnlinePlayerRef(payload.playerId), payload);
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async removePresence(playerId) {
-                const targetId = playerId || this.currentPresenceId;
-                if (!targetId) return false;
-                try {
-                    if (!this.ready || !this.db) return false;
-                    await deleteDoc(this.getOnlinePlayerRef(targetId));
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            },
-
-            async startPresenceTracking(getPayloadFn) {
-                if (typeof getPayloadFn !== 'function') return;
-                const sendBeat = async () => {
-                    const data = getPayloadFn();
-                    if (data) await this.upsertPresence(data);
-                };
-                await sendBeat();
-
-                if (this.presenceTimer) clearInterval(this.presenceTimer);
-                this.presenceTimer = setInterval(sendBeat, 25000);
-
-                const ok = await this.init();
-                if (ok && this.db && !this.unsubscribePresence) {
-                    this.unsubscribePresence = onSnapshot(
-                        this.getOnlinePlayersColRef(),
-                        (snapshot) => {
-                            const now = Date.now();
-                            const activePlayers = [];
-                            snapshot.forEach((docSnap) => {
-                                const d = docSnap.data();
-                                if (d && typeof d.lastSeen === 'number' && (now - d.lastSeen) < 60000) {
-                                    activePlayers.push(d);
-                                }
-                            });
-                            if (typeof window.renderOnlinePlayersList === 'function') {
-                                window.renderOnlinePlayersList(activePlayers);
-                            }
-                        },
-                        () => {}
-                    );
-                } else if (!ok && typeof window.renderOnlinePlayersList === 'function') {
-                    window.renderOnlinePlayersList([]);
-                }
-            },
-
-            async saveRoom(code, data) {
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                await setDoc(this.getRoomRef(code), data);
-                return true;
-            },
-
-            async fetchRoom(code) {
-                const ok = await this.init();
-                if (!ok || !this.db) return null;
-                const snap = await getDoc(this.getRoomRef(code));
-                return snap.exists() ? snap.data() : null;
-            },
-
-            async updateRoom(code, patch) {
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                await setDoc(this.getRoomRef(code), patch, { merge: true });
-                return true;
-            },
-
-            async joinRoomTransaction(code, playerObj) {
-                const ok = await this.init();
-                if (!ok || !this.db) return { ok: false, offline: true };
-                const ref = this.getRoomRef(code);
-                try {
-                    const result = await runTransaction(this.db, async (tx) => {
-                        const snap = await tx.get(ref);
-                        if (!snap.exists()) return { ok: false, reason: 'not_found' };
-                        const data = snap.data();
-                        const players = Array.isArray(data.players) ? [...data.players] : [];
-                        const max = data.maxPlayers || 4;
-                        const existingIdx = players.findIndex(p => p.peerId === playerObj.peerId);
-                        if (existingIdx !== -1) {
-                            return { ok: true, room: data, alreadyIn: true };
-                        }
-                        if (data.status !== 'waiting') {
-                            return { ok: false, reason: 'already_started', room: data };
-                        }
-                        if (players.length >= max) {
-                            return { ok: false, reason: 'full' };
-                        }
-                        players.push(playerObj);
-                        const updated = {
-                            ...data,
-                            players,
-                            updatedAt: Date.now()
-                        };
-                        tx.set(ref, updated);
-                        return { ok: true, room: updated, alreadyIn: false };
-                    });
-                    return result;
-                } catch (e) {
-                    return { ok: false, reason: 'tx_error' };
-                }
-            },
-
-            async removeRoom(code) {
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                await deleteDoc(this.getRoomRef(code));
-                return true;
-            },
-
-            async watchRoom(code, callback) {
-                const ok = await this.init();
-                if (!ok || !this.db) return;
-                if (this.unsubscribeRoom) {
-                    this.unsubscribeRoom();
-                    this.unsubscribeRoom = null;
-                }
-                this.unsubscribeRoom = onSnapshot(
-                    this.getRoomRef(code),
-                    (snap) => {
-                        if (snap.exists()) callback(snap.data());
-                    },
-                    () => {}
-                );
-            },
-
-            stopWatching() {
-                if (this.unsubscribeRoom) {
-                    this.unsubscribeRoom();
-                    this.unsubscribeRoom = null;
-                }
+                window.refreshTurnNotifications();
+                if (typeof showToast === 'function') showToast(`Partie ouverte : ${gameState.title || 'À votre tour !'}`, 'success');
+            } catch (e) {
+                if (typeof showToast === 'function') showToast('Erreur lors de l\'ouverture de la partie.', 'error');
             }
         };
 
-        window.ClubRealtimeSync.init();
+        // Garantit que le bouton cloche de l'en-tête fonctionne aussi sur mobile
+        const prevOpenBellFromHeader = window.openBellFromHeader;
+        window.openBellFromHeader = function(event) {
+            if (event) event.stopPropagation();
+            window.refreshTurnNotifications();
+
+            const desktopDropdown = document.getElementById('invite-bell-dropdown');
+            const isDesktopVisible = window.innerWidth >= 1024 && desktopDropdown;
+            if (isDesktopVisible) {
+                if (typeof prevOpenBellFromHeader === 'function') {
+                    prevOpenBellFromHeader(event);
+                } else {
+                    desktopDropdown.classList.toggle('hidden');
+                }
+                return;
+            }
+
+            let pop = document.getElementById('mobile-turn-notif-popover');
+            if (!pop) {
+                pop = document.createElement('div');
+                pop.id = 'mobile-turn-notif-popover';
+                pop.className = 'hidden fixed top-14 right-3 w-[280px] max-w-[calc(100vw-1.5rem)] bg-creme border-2 border-ocre rounded-2xl p-2.5 shadow-2xl z-50 space-y-2';
+                pop.innerHTML = `
+                    <div class="flex items-center justify-between pb-1.5 border-b border-linDark">
+                        <span class="font-serif font-bold text-xs text-boisDark flex items-center gap-1.5">
+                            <span>🔔</span> Centre de notifications
+                        </span>
+                        <button type="button" onclick="document.getElementById('mobile-turn-notif-popover').classList.add('hidden')" class="w-6 h-6 rounded-full bg-lin hover:bg-linDark text-boisDark text-xs font-bold flex items-center justify-center">✕</button>
+                    </div>
+                    <div id="mobile-turn-notif-list" class="max-h-64 overflow-y-auto space-y-2 text-xs"></div>
+                `;
+                document.body.appendChild(pop);
+            }
+            window.refreshTurnNotifications();
+            pop.classList.toggle('hidden');
+        };
+
+        // Empêche les invitations de duel de polluer le centre de notifications
+        if (typeof window.handleIncomingInvitationsSnapshot === 'function') {
+            const origInvitesHandler = window.handleIncomingInvitationsSnapshot;
+            window.handleIncomingInvitationsSnapshot = function(list) {
+                origInvitesHandler(list);
+                window.refreshTurnNotifications();
+            };
+        }
+
+        if (typeof window.mergeCloudRecentGames === 'function') {
+            const origMergeGames = window.mergeCloudRecentGames;
+            window.mergeCloudRecentGames = function(cloudGames) {
+                origMergeGames(cloudGames);
+                window.refreshTurnNotifications();
+            };
+        }
+
+        window.addEventListener('storage', (ev) => {
+            if (ev.key === STORAGE_KEYS.RECENT || ev.key === STORAGE_KEYS.SESSION) {
+                window.refreshTurnNotifications();
+            }
+        });
+
+        setInterval(() => {
+            window.refreshTurnNotifications();
+        }, 4000);
+    })();
+
+    document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('invite-dropdown-wrapper');
+        if (wrapper && !wrapper.contains(e.target)) {
+            closeInvitationsDropdown();
+        }
+        const mobilePop = document.getElementById('mobile-turn-notif-popover');
+        const headerBell = document.getElementById('header-invite-bell-btn');
+        if (mobilePop && !mobilePop.contains(e.target) && (!headerBell || !headerBell.contains(e.target))) {
+            mobilePop.classList.add('hidden');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof window.refreshTurnNotifications === 'function') {
+            window.refreshTurnNotifications();
+        }
+    });
     </script>
 
     <script>
@@ -3215,6 +2603,32 @@
         SOUND: 'laurence_club_sound_v1'
     };
 
+    // Sécurité globale : évite toute ReferenceError si ces fonctions sont absentes en fin de fichier
+    if (typeof window.loadPersistedWordDefinitions !== 'function') {
+        window.loadPersistedWordDefinitions = function() {
+            try {
+                const raw = localStorage.getItem('laurence_club_word_defs_v1');
+                if (raw && typeof window.WORD_DEFINITIONS_CACHE === 'object' && window.WORD_DEFINITIONS_CACHE) {
+                    Object.assign(window.WORD_DEFINITIONS_CACHE, JSON.parse(raw));
+                }
+            } catch (e) {}
+        };
+    }
+
+    if (typeof window.refreshAdminGeminiKeyUI !== 'function') {
+        window.refreshAdminGeminiKeyUI = function() {
+            try {
+                const key = localStorage.getItem('laurence_club_gemini_api_key_v1') || '';
+                const input = document.getElementById('admin-gemini-api-key-input');
+                const status = document.getElementById('admin-gemini-key-status');
+                if (input && key) input.value = key;
+                if (status) {
+                    status.textContent = key ? 'Clé personnalisée' : 'Auto / Canvas';
+                }
+            } catch (e) {}
+        };
+    }
+
     let currentMember = null;
     let isAdminLoggedIn = false;
     let isGuestWelcomeActivated = false;
@@ -3313,11 +2727,17 @@
     window.openModal = function(modalId) {
         const el = document.getElementById(modalId);
         if (el) el.classList.remove('hidden');
+        if (modalId === 'welcome-modal' || modalId === 'lobby-modal') {
+            if (typeof refreshTurnNotifications === 'function') refreshTurnNotifications();
+        }
     };
 
     window.closeModal = function(modalId) {
         const el = document.getElementById(modalId);
         if (el) el.classList.add('hidden');
+        if (modalId === 'welcome-modal' || modalId === 'lobby-modal') {
+            if (typeof refreshTurnNotifications === 'function') refreshTurnNotifications();
+        }
     };
 
     window.showToast = function(message, type = 'info') {
@@ -3482,6 +2902,26 @@
         { id: 'madame', name: 'Madame', level: 'Extrêmement difficile', quote: '« Préparez-vous : je connais chaque mot du Club et je ne laisse passer aucun bonus ! »' }
     ];
 
+    const MEMBER_AVATARS = [
+        { key: 'pooky', label: 'Pooky', usernameBase: 'Pooky', species: 'dog', encouragement: '« Wouf ! Prêt à bondir sur les cases Mot Triple avec moi ? »', usernameQuote: '« Super flair ! Choisis ton nom de champion et allons jouer ! »' },
+        { key: 'whippet', label: 'Whippet', usernameBase: 'Whippet', species: 'cat', encouragement: '« Miaou ! Agile et vif comme l’éclair, je t’aide à dénicher les meilleurs mots ! »', usernameQuote: '« Ronron ! Quel élégant pseudonyme vas-tu adopter aujourd’hui ? »' },
+        { key: 'lakshmi', label: 'Lakshmi', usernameBase: 'Lakshmi', species: 'cat', encouragement: '« Miaou ! Chaque lettre porte chance quand on la pose avec douceur ! »', usernameQuote: '« Un nom brillant pour faire étinceler notre plateau de lettres ! »' },
+        { key: 'shadow', label: 'Shadow', usernameBase: 'Shadow', species: 'dog', encouragement: '« Wouf ! Fidèle au poste, je veille sur tes jokers et tes beaux coups ! »', usernameQuote: '« Ouaf ! Ce nom d’utilisateur te va comme un collier d’or ! »' },
+        { key: 'blinky', label: 'Blinky', usernameBase: 'Blinky', species: 'dog', encouragement: '« Ouaf-ouaf ! Un clin d’œil malicieux et hop, un mot de 7 lettres sur l’étoile ! »', usernameQuote: '« Wouf ! J’adore ces propositions, clique sur ton préféré ! »' },
+        { key: 'choupie', label: 'Choupie', usernameBase: 'Choupie', species: 'dog', encouragement: '« Wouf ! Avec de la joie et de belles voyelles, on va s’amuser comme des fous ! »', usernameQuote: '« Ouaf ! Choisis un joli surnom plein d’énergie pour le salon ! »' },
+        { key: 'louise', label: 'Louise', usernameBase: 'Louise', species: 'cat', encouragement: '« Miaou ! Curieuse de tous les mots français, j’adore les belles découvertes ! »', usernameQuote: '« Miaou ! Un pseudonyme digne d’une grande lectrice du club ! »' },
+        { key: 'jingles', label: 'Mr. Jingles', usernameBase: 'Jingles', species: 'cat', encouragement: '« Miaou ! Mes moustaches frétillent déjà devant tes futurs scrabbles ! »', usernameQuote: '« Ronron ! Choisis ton nom de joueur et entrons en scène ! »' },
+        { key: 'fiodor', label: 'Fiodor', usernameBase: 'Fiodor', species: 'cat', encouragement: '« Miaou... Les grands romans commencent toujours par un premier mot bien posé. »', usernameQuote: '« Une signature mémorable pour écrire ton histoire au Club ! »' },
+        { key: 'madame', label: 'Madame', usernameBase: 'Madame', species: 'cat', encouragement: '« Miaou ! Élégance, stratégie et vocabulaire : nous formerons un duo redoutable ! »', usernameQuote: '« Distingué et unique : sélectionne ton nom de membre ! »' },
+        { key: 'bacchus', label: 'Bacchus', usernameBase: 'Bacchus', species: 'cat', encouragement: '« Miaou ! Un festin de lettres et de bonus nous attend sur le plateau ! »', usernameQuote: '« Ronron ! Voilà des noms savoureux pour entrer au salon ! »' },
+        { key: 'frida', label: 'Frida', usernameBase: 'Frida', species: 'cat', encouragement: '« Miaou ! Créative et inspirée, je t’accompagne pour peindre de jolis mots ! »', usernameQuote: '« Miaou ! Quel nom plein de couleurs vas-tu choisir ? »' },
+        { key: 'harley', label: 'Harley', usernameBase: 'Harley', species: 'dog', encouragement: '« Wouf ! Plein gaz vers la victoire, aucune grille ne nous résiste ! »', usernameQuote: '« Ouaf ! En route avec un super pseudonyme de joueur ! »' },
+        { key: 'mowgli', label: 'Mowgli', usernameBase: 'Mowgli', species: 'cat', encouragement: '« Miaou ! Prêt à explorer la jungle des lettres et trouver des trésors cachés ! »', usernameQuote: '« Miaou ! Choisis ton nom d’explorateur des mots ! »' },
+        { key: 'timinette', label: 'Timine', usernameBase: 'Timine', species: 'cat', encouragement: '« Miaou ! Douce mais futée, je t’aide à dénicher de superbes mots ! »', usernameQuote: '« Miaou ! Choisis un joli nom de joueur pour entrer au Club ! »' }
+    ];
+    </script>
+</body>
+</html>
     const MEMBER_AVATARS = [
         { key: 'pooky', label: 'Pooky', usernameBase: 'Pooky', species: 'dog', encouragement: '« Wouf ! Prêt à bondir sur les cases Mot Triple avec moi ? »', usernameQuote: '« Super flair ! Choisis ton nom de champion et allons jouer ! »' },
         { key: 'whippet', label: 'Whippet', usernameBase: 'Whippet', species: 'cat', encouragement: '« Miaou ! Agile et vif comme l’éclair, je t’aide à dénicher les meilleurs mots ! »', usernameQuote: '« Ronron ! Quel élégant pseudonyme vas-tu adopter aujourd’hui ? »' },
