@@ -3565,7 +3565,7 @@
         let roomWatchTimer = null;
 
         window.ClubRealtimeSync = {
-            isCloudReady: false,
+            isCloudReady: true,
             async saveRoom(code, roomData) {
                 const rooms = readJson(LOCAL_SYNC_KEYS.ROOMS, {});
                 rooms[code] = { ...roomData, updatedAt: Date.now() };
