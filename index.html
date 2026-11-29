@@ -1987,6 +1987,82 @@
         }
 
         window.ClubRealtimeSync = {
+            async updateRoomStateSafely(code, gameState) {
+
+    const ok = await this.init();
+
+    if (!ok || !this.db) return false;
+
+    const ref = this.getRoomRef(code);
+
+    try {
+
+        await runTransaction(
+            this.db,
+            async(tx) => {
+
+                const snap =
+                    await tx.get(ref);
+
+                if (!snap.exists()) return;
+
+                const room =
+                    snap.data();
+
+                let remoteVersion = 0;
+
+                try {
+
+                    if (room.gameStateJson) {
+
+                        remoteVersion =
+                            JSON.parse(
+                                room.gameStateJson
+                            ).stateVersion || 0;
+                    }
+
+                } catch(e){}
+
+                const localVersion =
+                    gameState.stateVersion || 0;
+
+                if (
+                    remoteVersion >
+                    localVersion
+                ) {
+
+                    throw new Error(
+                        'version_conflict'
+                    );
+                }
+
+                tx.update(
+                    ref,
+                    {
+                        status:
+                            gameState.gameOver
+                            ? 'finished'
+                            : 'playing',
+
+                        gameStateJson:
+                            JSON.stringify(
+                                gameState
+                            ),
+
+                        updatedAt:
+                            Date.now()
+                    }
+                );
+            }
+        );
+
+        return true;
+
+    } catch(e) {
+
+        return false;
+    }
+}
             ready: false,
             initPromise: null,
             lastError: null,
@@ -2784,11 +2860,44 @@
                 return snap.exists() ? snap.data() : null;
             },
 
-            async updateRoom(code, patch) {
-                const ok = await this.init();
-                if (!ok || !this.db) return false;
-                await setDoc(this.getRoomRef(code), patch, { merge: true });
-                return true;
+      async updateRoom(code, patch) {
+    const ok = await this.init();
+
+    if (!ok || !this.db) return false;
+
+    const ref = this.getRoomRef(code);
+
+    try {
+
+        await runTransaction(
+            this.db,
+            async (tx) => {
+
+                const snap = await tx.get(ref);
+
+                const current =
+                    snap.exists()
+                    ? snap.data()
+                    : {};
+
+                tx.set(
+                    ref,
+                    {
+                        ...current,
+                        ...patch
+                    },
+                    { merge: true }
+                );
+            }
+        );
+
+        return true;
+
+    } catch (e) {
+
+        return false;
+    }
+}
             },
 
             async joinRoomTransaction(code, playerObj) {
@@ -2803,24 +2912,27 @@
                         const players = Array.isArray(data.players) ? [...data.players] : [];
                         const max = data.maxPlayers || 4;
                         const existingIdx = players.findIndex(p => p.peerId === playerObj.peerId);
-                        if (existingIdx !== -1) {
-                            return { ok: true, room: data, alreadyIn: true };
-                        }
-                        if (data.status !== 'waiting') {
-                            return { ok: false, reason: 'already_started', room: data };
-                        }
-                        if (players.length >= max) {
-                            return { ok: false, reason: 'full' };
-                        }
-                        players.push(playerObj);
-                        const updated = {
-                            ...data,
-                            players,
-                            updatedAt: Date.now()
-                        };
-                        tx.set(ref, updated);
-                        return { ok: true, room: updated, alreadyIn: false };
-                    });
+                       if (existingIdx !== -1) {
+
+    players[existingIdx] = {
+        ...players[existingIdx],
+        ...playerObj
+    };
+
+    const updated = {
+        ...data,
+        players,
+        updatedAt: Date.now()
+    };
+
+    tx.set(ref, updated);
+
+    return {
+        ok: true,
+        room: updated,
+        alreadyIn: true
+    };
+}
                     return result;
                 } catch (e) {
                     return { ok: false, reason: 'tx_error' };
@@ -6044,7 +6156,10 @@
         if (room.status === 'playing' && room.gameStateJson) {
             try {
                 const remoteState = JSON.parse(room.gameStateJson);
-                if ((remoteState.stateVersion || 0) > lastAppliedRoomStateVersion) {
+                if (
+    (remoteState.stateVersion || 0)
+    >= (lastAppliedRoomStateVersion + 1)
+) {
                     const wasNotPlayingThisRoom = activeRoomWatchCode !== room.roomCode;
                     lastAppliedRoomStateVersion = remoteState.stateVersion || 1;
                     activeRoomWatchCode = room.roomCode;
@@ -6101,12 +6216,11 @@
                         currentWaitingRoomCode = null;
                         document.getElementById('private-room-waiting-box')?.classList.add('hidden');
                     }
-                    window.ClubRealtimeSync.removeRoom(r.roomCode).catch(() => {});
-                    return false;
-                }
-            }
-            return true;
-        });
+                    window.ClubRealtimeSync
+    .updateRoomStateSafely(
+        gameState.roomCode,
+        gameState
+    );
     }
 
     window.handleAllRoomsSnapshot = function(rooms) {
