@@ -246,103 +246,6 @@
         }
         .animate-tile-drop { animation: tileBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-        @keyframes shootingStarTop {
-            0% {
-                transform: translate(-35px, -18px) rotate(-25deg) scale(0.45);
-                opacity: 0;
-            }
-            18% {
-                opacity: 1;
-            }
-            82% {
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--dx, 140px), -52px) rotate(22deg) scale(1.22);
-                opacity: 0;
-            }
-        }
-
-        @keyframes shootingStarBottom {
-            0% {
-                transform: translate(-35px, 18px) rotate(25deg) scale(0.45);
-                opacity: 0;
-            }
-            18% {
-                opacity: 1;
-            }
-            82% {
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--dx, 140px), 52px) rotate(-22deg) scale(1.22);
-                opacity: 0;
-            }
-        }
-
-        .shooting-star-sprite {
-            position: fixed;
-            pointer-events: none;
-            z-index: 95;
-            line-height: 1;
-            will-change: transform, opacity;
-            filter: drop-shadow(0 0 6px rgba(255, 244, 190, 0.95)) drop-shadow(0 3px 6px rgba(61, 46, 36, 0.28));
-        }
-
-        .shooting-star-sprite::after {
-            content: '✨';
-            position: absolute;
-            left: -0.85em;
-            top: 0.05em;
-            font-size: 0.65em;
-            opacity: 0.85;
-        }
-
-        .shooting-star-top {
-            animation: shootingStarTop cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
-        }
-
-        .shooting-star-bottom {
-            animation: shootingStarBottom cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
-        }
-
-        @keyframes encouragementBannerPop {
-            0% {
-                transform: translate(-50%, 16px) scale(0.72);
-                opacity: 0;
-            }
-            16% {
-                transform: translate(-50%, -4px) scale(1.06);
-                opacity: 1;
-            }
-            26% {
-                transform: translate(-50%, 0px) scale(1);
-                opacity: 1;
-            }
-            82% {
-                transform: translate(-50%, -6px) scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: translate(-50%, -26px) scale(0.92);
-                opacity: 0;
-            }
-        }
-
-        @keyframes fireworkBurst {
-            0% {
-                transform: translate(0, 0) scale(0.35) rotate(0deg);
-                opacity: 0;
-            }
-            15% {
-                opacity: 1;
-            }
-            100% {
-                transform: translate(var(--bx, 0px), var(--by, -90px)) scale(1.35) rotate(220deg);
-                opacity: 0;
-            }
-        }
-
         @keyframes wordPointsBubblePop {
             0% {
                 transform: translate(-50%, 12px) scale(0.5);
@@ -374,76 +277,6 @@
             pointer-events: none;
             white-space: nowrap;
             animation: wordPointsBubblePop 2.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .encouragement-banner {
-            position: fixed;
-            left: 50%;
-            z-index: 98;
-            pointer-events: none;
-            white-space: nowrap;
-            animation: encouragementBannerPop 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        .firework-burst-sprite {
-            position: fixed;
-            pointer-events: none;
-            z-index: 42;
-            line-height: 1;
-            will-change: transform, opacity;
-            filter: drop-shadow(0 2px 6px rgba(61, 46, 36, 0.3));
-            animation: fireworkBurst cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
-        }
-
-        @keyframes boardCelebrationShake {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            20% { transform: scale(1.018) rotate(-0.6deg); }
-            40% { transform: scale(1.022) rotate(0.6deg); }
-            60% { transform: scale(1.015) rotate(-0.4deg); }
-            80% { transform: scale(1.008) rotate(0.3deg); }
-        }
-
-        @keyframes screenGoldenFlash {
-            0% { opacity: 0; }
-            25% { opacity: var(--flash-opacity, 0.28); }
-            100% { opacity: 0; }
-        }
-
-        @keyframes celebrationRingExpand {
-            0% {
-                transform: translate(-50%, -50%) scale(0.2);
-                opacity: 0.95;
-            }
-            100% {
-                transform: translate(-50%, -50%) scale(var(--ring-scale, 3.2));
-                opacity: 0;
-            }
-        }
-
-        .board-celebration-shake {
-            animation: boardCelebrationShake 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 0 0 4px #D9A441, 0 0 36px rgba(217, 164, 65, 0.85) !important;
-        }
-
-        .screen-golden-flash {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 40;
-            background: radial-gradient(circle at var(--fx, 50%) var(--fy, 45%), rgba(255, 223, 107, 0.9), rgba(217, 164, 65, 0.35) 45%, transparent 78%);
-            animation: screenGoldenFlash 0.85s ease-out forwards;
-        }
-
-        .celebration-shockwave-ring {
-            position: fixed;
-            width: 90px;
-            height: 90px;
-            border-radius: 9999px;
-            border: 4px solid #FDE047;
-            box-shadow: 0 0 22px rgba(253, 224, 71, 0.9), inset 0 0 14px rgba(253, 224, 71, 0.6);
-            pointer-events: none;
-            z-index: 41;
-            animation: celebrationRingExpand 0.95s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
         }
 
         @keyframes companionFloatBob {
@@ -1042,60 +875,6 @@
                         </div>
                     </div>
 
-                    <!-- Palmarès des scores (24h & Tous les temps) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="bg-white rounded-2xl p-3 border border-linDark space-y-1.5">
-                            <h4 class="font-serif font-bold text-xs text-boisDark flex items-center justify-between">
-                                <span>🔥 Top 3 scores (24h)</span>
-                                <span class="text-[9.5px] font-sans font-semibold text-bois/65">Dernières 24h</span>
-                            </h4>
-                            <div id="admin-top-scores-24h" class="space-y-1 text-[11px]"></div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-ocre/60 space-y-1.5">
-                            <h4 class="font-serif font-bold text-xs text-boisDark flex items-center justify-between">
-                                <span>👑 Top 3 scores (Tous les temps)</span>
-                                <span class="text-[9.5px] font-sans font-semibold text-ocre">Record</span>
-                            </h4>
-                            <div id="admin-top-scores-alltime" class="space-y-1 text-[11px]"></div>
-                        </div>
-                    </div>
-
-                    <!-- Palmarès des mots ayant le plus de lettres (24h & Tous les temps) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="bg-white rounded-2xl p-3 border border-linDark space-y-1.5">
-                            <h4 class="font-serif font-bold text-xs text-boisDark flex items-center justify-between">
-                                <span>📏 Top 3 mots + de lettres (24h)</span>
-                                <span class="text-[9.5px] font-sans font-semibold text-bois/65">Dernières 24h</span>
-                            </h4>
-                            <div id="admin-top-letters-24h" class="space-y-1 text-[11px]"></div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-sauge/50 space-y-1.5">
-                            <h4 class="font-serif font-bold text-xs text-boisDark flex items-center justify-between">
-                                <span>🏛️ Mot + de lettres (Tous les temps)</span>
-                                <span class="text-[9.5px] font-sans font-semibold text-saugeDark">Record</span>
-                            </h4>
-                            <div id="admin-top-letters-alltime" class="space-y-1 text-[11px]"></div>
-                        </div>
-                    </div>
-
-                    <!-- Mots ayant eu le plus de points (24h & 48h) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div class="bg-white rounded-2xl p-3 border border-terracotta/45 space-y-1.5">
-                            <h4 class="font-serif font-bold text-xs text-boisDark flex items-center justify-between">
-                                <span>💎 Mot avec le + de points (24h)</span>
-                                <span class="text-[9.5px] font-sans font-semibold text-terracotta">Dernières 24h</span>
-                            </h4>
-                            <div id="admin-top-word-points-24h" class="space-y-1 text-[11px]"></div>
-                        </div>
-                        <div class="bg-white rounded-2xl p-3 border border-ardoise/45 space-y-1.5">
-                            <h4 class="font-serif font-bold text-xs text-boisDark flex items-center justify-between">
-                                <span>🌟 Mot avec le + de points (48h)</span>
-                                <span class="text-[9.5px] font-sans font-semibold text-ardoise">Dernières 48h</span>
-                            </h4>
-                            <div id="admin-top-word-points-48h" class="space-y-1 text-[11px]"></div>
-                        </div>
-                    </div>
-
                     <!-- Liste de tous les membres inscrits & statut connecté -->
                     <div class="bg-white rounded-2xl p-3.5 border border-linDark space-y-2">
                         <div class="flex items-center justify-between">
@@ -1118,14 +897,6 @@
                             </div>
                         </div>
                         <div id="admin-open-rooms-list" class="max-h-40 overflow-y-auto space-y-1.5 text-xs"></div>
-                    </div>
-
-                    <div class="bg-white rounded-2xl p-3.5 border border-linDark space-y-2">
-                        <div class="flex items-center justify-between">
-                            <h4 class="font-serif font-bold text-xs sm:text-sm text-boisDark">🎲 Parties en cours au Club</h4>
-                            <span class="px-2 py-0.5 rounded-full bg-sauge/15 text-saugeDark text-[10px] font-bold">En direct</span>
-                        </div>
-                        <div id="admin-active-games-list" class="max-h-36 overflow-y-auto space-y-2 text-xs"></div>
                     </div>
 
                     <!-- Configuration facultative de la clé API Gemini pour les définitions du journal (export hors Canvas) -->
@@ -1222,34 +993,12 @@
                             </div>
                         </div>
                         <p id="google-sites-export-summary" class="text-[10.5px] font-semibold text-saugeDark"></p>
-                    </div>
-                </div>
-
-                <!-- Sous-onglet Gestion des Photos PNG (Google Sites) -->
-                <div id="connected-images-panel" class="hidden space-y-3">
-                    <div class="bg-ardoise/10 border border-ardoise/30 rounded-2xl p-3 text-xs text-boisDark space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <p class="font-serif font-bold text-sm">🖼️ Intégration des photos PNG pour Google Sites</p>
-                            <label class="px-3 py-1.5 rounded-xl bg-sauge hover:bg-saugeDark text-white text-xs font-bold cursor-pointer shadow-sm transition">
-                                📂 Sélectionner toutes mes photos d'animaux d'un coup
-                                <input type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" onchange="handleBulkUploadClubPngs(this)">
-                            </label>
-                        </div>
-                        <p class="text-[11px] text-bois/85 leading-snug">
-                            Sélectionnez d'un seul coup tous vos fichiers (<code>accueil.png</code>, <code>laurence.png</code>, <code>pooky.png</code>, <code>whippet.png</code>, <code>lakshmi.png</code>, <code>shadow.png</code>, <code>blinky.png</code>, <code>choupie.png</code>, <code>louise.png</code>, <code>jingles.png</code>, <code>fiodor.png</code>, <code>madame.png</code>, <code>bacchus.png</code>, <code>frida.png</code>, <code>harley.png</code>, <code>mowgli.png</code>, <code>timine.png</code>) : ils seront automatiquement associés à chaque compagnon et synchronisés dans le nuage du club pour <strong>Google Sites</strong>.
-                        </p>
-                    </div>
-
-                    <div id="admin-images-manager-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-64 overflow-y-auto pr-1"></div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-linDark">
-                        <button type="button" onclick="resetCustomClubImages()" class="py-2 px-3 rounded-xl bg-terracotta/15 hover:bg-terracotta/25 text-terracotta font-bold text-xs transition">
-                            Réinitialiser
-                        </button>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="copyGoogleSitesHtmlWithImages()" class="py-2 px-4 rounded-xl bg-ardoise hover:opacity-95 text-white font-bold text-xs shadow transition">
-                                📋 Copier le code HTML complet pour Google Sites
-                            </button>
+                        <div id="google-sites-manual-copy-box" class="hidden pt-2 border-t border-ardoise/30 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="google-sites-manual-copy-hint" class="text-[11px] font-bold text-boisDark">📋 Code HTML prêt — appuyez sur Ctrl+C (ou Cmd+C sur Mac) :</span>
+                                <button type="button" onclick="selectManualGoogleSitesTextarea()" class="px-2.5 py-1 rounded-lg bg-sauge text-white text-[10.5px] font-bold">Tout sélectionner</button>
+                            </div>
+                            <textarea id="google-sites-manual-copy-textarea" rows="3" readonly onclick="this.select()" class="w-full p-2 rounded-xl bg-white border border-ardoise/50 text-[10px] font-mono text-boisDark focus:outline-none"></textarea>
                         </div>
                     </div>
                 </div>
@@ -1435,19 +1184,51 @@
 
                     <div id="register-error-msg" class="hidden text-xs font-bold text-terracotta bg-terracotta/10 px-3 py-2 rounded-xl"></div>
 
-                    <div class="flex items-center justify-between pt-2 border-t border-linDark">
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-linDark">
                         <button type="button" id="reg-prev-btn" onclick="prevRegisterStep()" class="hidden py-2 px-4 rounded-xl bg-lin hover:bg-linDark text-boisDark font-bold text-xs transition">
                             ← Étape précédente
                         </button>
-                        <div class="ml-auto flex items-center gap-2">
-                            <button type="button" id="reg-next-btn" onclick="nextRegisterStep()" class="py-2.5 px-5 rounded-xl bg-sauge hover:bg-saugeDark text-white font-bold text-xs shadow transition">
-                                Continuer →
-                            </button>
-                            <button type="button" id="reg-finish-btn" onclick="handleCompleteRegistration()" class="hidden py-2.5 px-5 rounded-xl bg-sauge hover:bg-saugeDark text-white font-bold text-xs shadow transition">
-                                ✨ Créer mon profil
-                            </button>
-                        </div>
+                        <button type="button" id="reg-next-btn" onclick="nextRegisterStep()" class="ml-auto py-2.5 px-5 rounded-xl bg-sauge hover:bg-saugeDark text-white font-bold text-xs shadow transition">
+                            Étape suivante →
+                        </button>
+                        <button type="button" id="reg-finish-btn" onclick="handleCompleteRegistration()" class="hidden ml-auto py-2.5 px-5 rounded-xl bg-sauge hover:bg-saugeDark text-white font-bold text-xs shadow transition">
+                            🎉 Créer mon compte
+                        </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- Sous-onglet Photos PNG (Gestionnaire des portraits du club) -->
+            <div id="connected-images-panel" class="hidden space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+                <div class="bg-white rounded-2xl p-3.5 border border-ocre/60 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="font-serif font-bold text-xs sm:text-sm text-boisDark">🖼️ Portraits PNG du Club (Accueil, Mme Laurence & Compagnons)</h4>
+                        <p class="text-[11px] text-bois/80">Importez vos images individuellement ou sélectionnez plusieurs fichiers nommés (ex. <code>pooky.png</code>, <code>laurence.png</code>, <code>accueil.png</code>).</p>
+                    </div>
+                    <label class="px-3.5 py-2 rounded-xl bg-sauge hover:bg-saugeDark text-white text-xs font-bold cursor-pointer shadow-sm transition shrink-0">
+                        📂 Importer en lot (PNG / JPG)
+                        <input type="file" accept="image/*" multiple class="hidden" onchange="handleBulkUploadClubPngs(this)">
+                    </label>
+                </div>
+
+                <div id="admin-images-manager-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-linDark">
+                    <button type="button" onclick="resetCustomClubImages()" class="py-2 px-3 rounded-xl bg-terracotta/15 hover:bg-terracotta/25 text-terracotta font-bold text-xs transition">
+                        Réinitialiser
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="copyGoogleSitesHtmlWithImages()" class="py-2 px-4 rounded-xl bg-ardoise hover:opacity-95 text-white font-bold text-xs shadow transition">
+                            📋 Copier le code HTML complet pour Google Sites
+                        </button>
+                    </div>
+                </div>
+                <div id="images-tab-manual-copy-box" class="hidden pt-2 border-t border-ardoise/30 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-boisDark">📋 Code HTML prêt — appuyez sur Ctrl+C (ou Cmd+C sur Mac) :</span>
+                        <button type="button" onclick="selectManualGoogleSitesTextarea('images-tab-manual-copy-textarea')" class="px-2.5 py-1 rounded-lg bg-sauge text-white text-[10.5px] font-bold">Tout sélectionner</button>
+                    </div>
+                    <textarea id="images-tab-manual-copy-textarea" rows="3" readonly onclick="this.select()" class="w-full p-2 rounded-xl bg-white border border-ardoise/50 text-[10px] font-mono text-boisDark focus:outline-none"></textarea>
                 </div>
             </div>
         </div>
@@ -1704,16 +1485,27 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, query, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ---------------------------------------------------------------------
-        // 1. INITIALISATION FIREBASE (POUR LE DICTIONNAIRE PARTAGÉ, MEMBRES & SALONS)
-        // ---------------------------------------------------------------------
         let db = null;
         let auth = null;
         let cloudReady = false;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'club-lettres-laurence';
         const CUSTOM_CLOUD_CFG_KEY = 'club_laurence_custom_cloud_cfg_v1';
+
+        /* EMBEDDED_EXPORT_DATA_START */
+        const EMBEDDED_CLUB_BUNDLE = { customWords: [], customImages: {}, cloudConfig: null };
+        /* EMBEDDED_EXPORT_DATA_END */
+
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
 
         function resolveActiveCloudConfig() {
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
@@ -1723,7 +1515,7 @@
                 return EMBEDDED_CLUB_BUNDLE.cloudConfig;
             }
             try {
-                const saved = JSON.parse(localStorage.getItem(CUSTOM_CLOUD_CFG_KEY) || 'null');
+                const saved = JSON.parse(safeStorageGet(CUSTOM_CLOUD_CFG_KEY) || 'null');
                 if (saved && saved.projectId) return saved;
             } catch (e) {}
             return null;
@@ -1738,42 +1530,54 @@
                     const app = initializeApp(firebaseConfig);
                     auth = getAuth(app);
                     db = getFirestore(app);
-
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(auth, __initial_auth_token);
                     } else {
                         await signInAnonymously(auth);
                     }
-
                     onAuthStateChanged(auth, (user) => {
                         if (user) {
                             cloudReady = true;
                             if (statusBadge) {
-                                statusBadge.textContent = "🟢 Synchronisé sur tous les appareils";
+                                statusBadge.textContent = "🟢 Synchronisation nuage active";
                                 statusBadge.className = "px-2 py-0.5 rounded-full bg-sauge/20 text-saugeDark font-bold";
                             }
                             if (adminCfgStatus) {
-                                adminCfgStatus.textContent = "🟢 Synchro active";
+                                adminCfgStatus.textContent = "✅ Connecté";
                                 adminCfgStatus.className = "px-2 py-0.5 rounded-full bg-sauge/20 text-saugeDark text-[10px] font-bold";
                             }
                             subscribeToSharedClubDictionary();
                             subscribeToClubMembersAndPresence();
                             subscribeToClubRooms();
+                            syncOwnPresenceNow();
                         }
                     });
                 } else {
-                    if (statusBadge) {
-                        statusBadge.textContent = "🟡 Mode local (hors ligne)";
-                    }
-                    if (adminCfgStatus) {
-                        adminCfgStatus.textContent = "🟡 Configuration requise hors Canvas";
-                    }
+                    if (statusBadge) statusBadge.textContent = "🟡 Mode local (hors-ligne)";
+                    if (adminCfgStatus) adminCfgStatus.textContent = "Non configuré";
                 }
             } catch (err) {
-                console.warn("Firebase non disponible, bascule en sauvegarde locale :", err);
-                if (statusBadge) {
-                    statusBadge.textContent = "🟡 Mode local actif";
-                }
+                console.warn("Firebase non actif, fonctionnement local :", err);
+                if (statusBadge) statusBadge.textContent = "🟡 Mode local actif";
+            }
+        }
+
+        function parseFlexibleCloudConfig(raw) {
+            if (!raw) return null;
+            const jsonStart = raw.indexOf('{');
+            const jsonEnd = raw.lastIndexOf('}');
+            if (jsonStart === -1 || jsonEnd === -1) return null;
+            let objStr = raw.slice(jsonStart, jsonEnd + 1);
+            try {
+                return JSON.parse(objStr);
+            } catch (e) {
+                const normalized = objStr
+                    .replace(/\/\/.*$/gm, '')
+                    .replace(/\/\*[\s\S]*?\*\//g, '')
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'([^']*)'/g, '"$1"')
+                    .replace(/,\s*([}\]])/g, '$1');
+                return JSON.parse(normalized);
             }
         }
 
@@ -1781,30 +1585,95 @@
             const input = document.getElementById('admin-firebase-config-input');
             const raw = (input?.value || '').trim();
             if (!raw) {
-                localStorage.removeItem(CUSTOM_CLOUD_CFG_KEY);
+                safeStorageRemove(CUSTOM_CLOUD_CFG_KEY);
                 showToast("Configuration personnalisée effacée.", "info");
                 return;
             }
             try {
-                // Accepte soit du JSON pur, soit un extrait contenant { apiKey: ... }
-                const jsonStart = raw.indexOf('{');
-                const jsonEnd = raw.lastIndexOf('}');
-                const cleanStr = (jsonStart !== -1 && jsonEnd !== -1) ? raw.slice(jsonStart, jsonEnd + 1) : raw;
-                const parsed = Function('"use strict";return (' + cleanStr + ')')();
+                const parsed = parseFlexibleCloudConfig(raw);
                 if (!parsed || !parsed.projectId) {
                     showToast("❌ Format invalide : vérifiez que « projectId » est présent.", "error");
                     return;
                 }
-                localStorage.setItem(CUSTOM_CLOUD_CFG_KEY, JSON.stringify(parsed));
+                safeStorageSet(CUSTOM_CLOUD_CFG_KEY, JSON.stringify(parsed));
                 showToast("☁️ Configuration enregistrée ! Connexion en cours...", "success");
                 initFirebaseCloud();
             } catch (e) {
-                showToast("❌ Impossible de lire cette configuration.", "error");
+                showToast("❌ Impossible de lire la configuration. Collez l'objet firebaseConfig { ... }.", "error");
+            }
+        }
+        function selectManualGoogleSitesTextarea(textareaId = 'google-sites-manual-copy-textarea') {
+            const ta = document.getElementById(textareaId);
+            if (!ta) return;
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            try {
+                document.execCommand('copy');
+                showToast("📋 Code sélectionné et copié !", "success");
+            } catch (e) {}
+        }
+
+        async function copyGoogleSitesHtmlWithImages() {
+            const fullHtml = buildStandaloneGoogleSitesHtml();
+            const photoCount = Object.keys(customImagesMap || {}).length;
+            const wordCount = DICTIONNAIRE_SCRABBLE.size.toLocaleString('fr-FR');
+            let copied = false;
+
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(fullHtml);
+                    copied = true;
+                }
+            } catch (e) {}
+
+            if (!copied) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = fullHtml;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '0';
+                    ta.style.left = '0';
+                    ta.style.opacity = '0.01';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, fullHtml.length);
+                    copied = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (e) {}
+            }
+
+            const dashBox = document.getElementById('google-sites-manual-copy-box');
+            const dashTa = document.getElementById('google-sites-manual-copy-textarea');
+            const imgBox = document.getElementById('images-tab-manual-copy-box');
+            const imgTa = document.getElementById('images-tab-manual-copy-textarea');
+
+            if (dashBox && dashTa) {
+                dashTa.value = fullHtml;
+                dashBox.classList.remove('hidden');
+            }
+            if (imgBox && imgTa) {
+                imgTa.value = fullHtml;
+                imgBox.classList.remove('hidden');
+            }
+
+            if (copied) {
+                showToast(`📋 HTML copié (${photoCount} photos + ${wordCount} mots) ! Collez-le dans Google Sites → Intégrer le code.`, "success");
+            } else {
+                const targetTa = (!imgBox?.classList.contains('hidden') && !document.getElementById('connected-images-panel')?.classList.contains('hidden')) ? imgTa : dashTa;
+                if (targetTa) {
+                    targetTa.focus();
+                    targetTa.select();
+                    targetTa.setSelectionRange(0, targetTa.value.length);
+                }
+                showToast("⚠️ Votre navigateur bloque la copie automatique des gros fichiers : appuyez sur Ctrl+C (ou Cmd+C) dans le champ affiché, ou utilisez « ⬇️ .html ».", "info");
             }
         }
 
         // ---------------------------------------------------------------------
-        // 2. DICTIONNAIRE PARTAGÉ POUR TOUS LES JOUEURS (LOCAL + CLOUD FIRESTORE)
+        // DICTIONNAIRE PARTAGÉ POUR TOUS LES JOUEURS
         // ---------------------------------------------------------------------
         const BASE_WORDS = [
             "ABRI","ACTE","AGE","AIDE","AILE","AIR","AMIE","AMIS","AMOUR","AN","ANGE","ANIMAL","ANNEE","ARBRE","ARC","ART","AS","AUTRE","AVEC","AVION",
@@ -1834,9 +1703,6 @@
         const DICTIONNAIRE_SCRABBLE = new Set(BASE_WORDS);
         const LOCAL_DICT_STORAGE_KEY = 'club_laurence_shared_dict_v1';
         const LOCAL_DICT_META_KEY = 'club_laurence_shared_dict_meta_v1';
-        /* EMBEDDED_EXPORT_DATA_START */
-        const EMBEDDED_CLUB_BUNDLE = { customWords: [], customImages: {}, cloudConfig: null };
-        /* EMBEDDED_EXPORT_DATA_END */
 
         function normalizeFrenchWord(raw) {
             if (!raw) return '';
@@ -1848,7 +1714,6 @@
                 .replace(/[^A-Z]/g, '');
         }
 
-        // Charger d'abord le cache local instantané et les éventuelles données embarquées (Google Sites)
         function loadCachedDictionaryFromLocal() {
             try {
                 if (EMBEDDED_CLUB_BUNDLE && Array.isArray(EMBEDDED_CLUB_BUNDLE.customWords)) {
@@ -1857,7 +1722,7 @@
                         if (clean.length >= 2 && clean.length <= 15) DICTIONNAIRE_SCRABBLE.add(clean);
                     });
                 }
-                const raw = localStorage.getItem(LOCAL_DICT_STORAGE_KEY);
+                const raw = safeStorageGet(LOCAL_DICT_STORAGE_KEY);
                 if (raw) {
                     const arr = JSON.parse(raw);
                     if (Array.isArray(arr)) {
@@ -1867,25 +1732,18 @@
                         });
                     }
                 }
-                const metaRaw = localStorage.getItem(LOCAL_DICT_META_KEY);
+                const metaRaw = safeStorageGet(LOCAL_DICT_META_KEY);
                 if (metaRaw) {
-                    const meta = JSON.parse(metaRaw);
-                    updateDictionaryBadgesUI(meta);
+                    updateDictionaryBadgesUI(JSON.parse(metaRaw));
                 } else {
                     updateDictionaryBadgesUI(null);
                 }
-            } catch (e) {
-                console.warn("Erreur lecture cache dictionnaire:", e);
-            }
+            } catch (e) {}
         }
 
         function saveDictionaryCacheLocally(wordsArray, meta) {
-            try {
-                localStorage.setItem(LOCAL_DICT_STORAGE_KEY, JSON.stringify(wordsArray));
-                if (meta) localStorage.setItem(LOCAL_DICT_META_KEY, JSON.stringify(meta));
-            } catch (e) {
-                console.warn("Cache local saturé (le nuage garde tout) :", e);
-            }
+            safeStorageSet(LOCAL_DICT_STORAGE_KEY, JSON.stringify(wordsArray));
+            if (meta) safeStorageSet(LOCAL_DICT_META_KEY, JSON.stringify(meta));
         }
 
         function updateDictionaryBadgesUI(meta) {
@@ -1899,8 +1757,6 @@
             }
         }
 
-        // Sauvegarde dans Firebase Firestore (découpée en lots si le fichier .txt est volumineux)
-        // afin que TOUS les joueurs connectés reçoivent automatiquement les nouveaux mots !
         async function persistWordsToSharedCloud(newWordsList, metaInfo = {}) {
             const cleanUnique = [];
             for (const w of newWordsList) {
@@ -1928,8 +1784,7 @@
             }
 
             try {
-                // Découpage en tranches de 25 000 mots maximum par document Firestore (< 1 Mo)
-                const CHUNK_SIZE = 25000;
+                const CHUNK_SIZE = 30000;
                 const totalChunks = Math.max(1, Math.ceil(allCustomWords.length / CHUNK_SIZE));
 
                 for (let i = 0; i < totalChunks; i++) {
@@ -1937,16 +1792,14 @@
                     const chunkRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_dictionary_chunks', `chunk_${i}`);
                     await setDoc(chunkRef, {
                         index: i,
-                        words: slice,
+                        wordsText: slice.join('\n'),
+                        count: slice.length,
                         updatedAt: meta.updatedAt
                     });
                 }
 
                 const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_dictionary_meta', 'main');
-                await setDoc(metaRef, {
-                    ...meta,
-                    totalChunks
-                });
+                await setDoc(metaRef, { ...meta, totalChunks });
 
                 return { syncedCloud: true, addedCount: cleanUnique.length };
             } catch (err) {
@@ -1955,7 +1808,6 @@
             }
         }
 
-        // Écoute en temps réel du dictionnaire partagé pour TOUS les joueurs
         function subscribeToSharedClubDictionary() {
             if (!db) return;
             const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_dictionary_meta', 'main');
@@ -1969,7 +1821,10 @@
                     const chunkRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_dictionary_chunks', `chunk_${i}`);
                     const chunkSnap = await getDoc(chunkRef);
                     if (chunkSnap.exists()) {
-                        const words = chunkSnap.data().words || [];
+                        const data = chunkSnap.data();
+                        const words = typeof data.wordsText === 'string'
+                            ? data.wordsText.split('\n')
+                            : (Array.isArray(data.words) ? data.words : []);
                         for (const w of words) {
                             const clean = normalizeFrenchWord(w);
                             if (clean.length >= 2 && clean.length <= 15) {
@@ -1985,7 +1840,6 @@
             });
         }
 
-        // Importation des fichiers .txt par l'administratrice (partagé pour tous les joueurs)
         async function handleAdminUploadTxtDictionaries(inputEl) {
             const files = Array.from(inputEl?.files || []);
             if (!files.length) return;
@@ -2026,7 +1880,6 @@
             inputEl.value = '';
         }
 
-        // Ajout manuel depuis le tableau de bord Admin
         async function handleAdminDashboardAddWord() {
             const wordInput = document.getElementById('admin-dashboard-add-word-input');
             const pwdInput = document.getElementById('admin-dashboard-add-word-pwd');
@@ -2063,7 +1916,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 3. COMPAGNONS, AVATARS & DONNÉES DU CLUB
+        // COMPAGNONS, AVATARS & DONNÉES DU CLUB
         // ---------------------------------------------------------------------
         const COMPANIONS = [
             { id: 'pooky', name: 'Pooky', species: '🐶 Chien du Club', emoji: '🐶', color: '#D9A441', bio: 'Toujours prêt à flairer un mot compte triple !' },
@@ -2082,7 +1935,7 @@
         let customImagesMap = {};
         try {
             const embeddedImgs = (EMBEDDED_CLUB_BUNDLE && EMBEDDED_CLUB_BUNDLE.customImages) ? EMBEDDED_CLUB_BUNDLE.customImages : {};
-            const storedImgs = JSON.parse(localStorage.getItem(CUSTOM_IMAGES_KEY) || '{}');
+            const storedImgs = JSON.parse(safeStorageGet(CUSTOM_IMAGES_KEY) || '{}');
             customImagesMap = { ...embeddedImgs, ...storedImgs };
         } catch (e) { customImagesMap = {}; }
 
@@ -2107,12 +1960,12 @@
         }
 
         // ---------------------------------------------------------------------
-        // 4. ÉTAT DES COMPTES MEMBRES, PRÉSENCE & ÉCRAN DE BIENVENUE
+        // COMPTES MEMBRES, PRÉSENCE & ÉCRAN DE BIENVENUE
         // ---------------------------------------------------------------------
         const MEMBERS_STORAGE_KEY = 'club_laurence_members_v1';
         const SESSION_STORAGE_KEY = 'club_laurence_session_v1';
         let registeredMembers = [];
-        let currentAccount = null; // { username, avatarId, isAdmin, isGuest }
+        let currentAccount = null;
         let selectedRegisterAvatarId = 'pooky';
         let selectedRegisterUsername = '';
         let currentRegisterStep = 1;
@@ -2121,8 +1974,8 @@
 
         function loadLocalMembers() {
             try {
-                registeredMembers = JSON.parse(localStorage.getItem(MEMBERS_STORAGE_KEY) || '[]');
-                const savedSess = JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+                registeredMembers = JSON.parse(safeStorageGet(MEMBERS_STORAGE_KEY) || '[]');
+                const savedSess = JSON.parse(safeStorageGet(SESSION_STORAGE_KEY) || 'null');
                 if (savedSess && savedSess.username) {
                     currentAccount = savedSess;
                 }
@@ -2132,17 +1985,14 @@
         }
 
         function saveLocalMembers() {
-            try {
-                localStorage.setItem(MEMBERS_STORAGE_KEY, JSON.stringify(registeredMembers));
-                if (currentAccount) {
-                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentAccount));
-                } else {
-                    localStorage.removeItem(SESSION_STORAGE_KEY);
-                }
-            } catch (e) {}
+            safeStorageSet(MEMBERS_STORAGE_KEY, JSON.stringify(registeredMembers));
+            if (currentAccount) {
+                safeStorageSet(SESSION_STORAGE_KEY, JSON.stringify(currentAccount));
+            } else {
+                safeStorageRemove(SESSION_STORAGE_KEY);
+            }
         }
 
-        // Fonctions d'ouverture / navigation depuis l'écran de bienvenue (corrige openAdminFromWelcome)
         function openAdminFromWelcome() {
             openAccountModal();
             switchAccountTab('admin');
@@ -2242,16 +2092,10 @@
                     panel.classList.toggle('hidden', t !== tab);
                 }
             });
-            if (tab === 'register') {
-                initRegisterWizard();
-            }
+            if (tab === 'register') initRegisterWizard();
             if (tab === 'admin') {
                 const prev = document.getElementById('admin-login-preview-avatar');
                 if (prev) prev.innerHTML = renderAvatarHtml('laurence');
-                const hintEl = document.getElementById('admin-login-pwd-hint');
-                if (hintEl) {
-                    hintEl.textContent = "Accès réservé à l'administratrice";
-                }
             }
         }
 
@@ -2274,18 +2118,12 @@
         }
 
         function getEffectiveAdminPassword() {
-            try {
-                return localStorage.getItem('club_laurence_admin_pwd_v1') || 'Mjf1992!';
-            } catch (e) {
-                return 'Mjf1992!';
-            }
+            return safeStorageGet('club_laurence_admin_pwd_v1') || 'Mjf1992!';
         }
 
         function toggleAdminPwdVisibility() {
             const input = document.getElementById('admin-login-password');
-            if (input) {
-                input.type = input.type === 'password' ? 'text' : 'password';
-            }
+            if (input) input.type = input.type === 'password' ? 'text' : 'password';
         }
 
         function handleLoginAdmin() {
@@ -2394,7 +2232,7 @@
                     fb.classList.add('text-terracotta');
                     return;
                 }
-                localStorage.setItem('club_laurence_admin_pwd_v1', next);
+                safeStorageSet('club_laurence_admin_pwd_v1', next);
             } else {
                 const idx = registeredMembers.findIndex(m => m.username.toLowerCase() === currentAccount.username.toLowerCase());
                 if (idx === -1 || registeredMembers[idx].password !== curr) {
@@ -2476,7 +2314,6 @@
             }
         }
 
-        // Assistant d'inscription en 4 étapes
         function initRegisterWizard() {
             currentRegisterStep = 1;
             selectedRegisterAvatarId = COMPANIONS[0].id;
@@ -2701,7 +2538,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 6. MOTEUR DU PLATEAU 15x15, SAC DE TUILES & RÈGLES DU JEU
+        // MOTEUR DU PLATEAU 15x15, SAC DE TUILES & RÈGLES DU JEU
         // ---------------------------------------------------------------------
         const BOARD_SIZE = 15;
         const SPECIAL_CELLS = {
@@ -2800,15 +2637,12 @@
         }
 
         function saveAdminGeminiApiKey(val) {
-            try {
-                localStorage.setItem('club_laurence_gemini_key', (val || '').trim());
-                const st = document.getElementById('admin-gemini-key-status');
-                if (st) st.textContent = val ? '✅ Clé enregistrée' : 'Auto / Canvas';
-                showToast("Paramètre de clé API enregistré.", "success");
-            } catch (e) {}
+            safeStorageSet('club_laurence_gemini_key', (val || '').trim());
+            const st = document.getElementById('admin-gemini-key-status');
+            if (st) st.textContent = val ? '✅ Clé enregistrée' : 'Auto / Canvas';
+            showToast("Paramètre de clé API enregistré.", "success");
         }
 
-        // Gestion des images PNG personnalisées
         function renderAdminImagesManager() {
             const grid = document.getElementById('admin-images-manager-grid');
             if (!grid) return;
@@ -2833,7 +2667,7 @@
             const reader = new FileReader();
             reader.onload = () => {
                 customImagesMap[slotId] = reader.result;
-                try { localStorage.setItem(CUSTOM_IMAGES_KEY, JSON.stringify(customImagesMap)); } catch (e) {}
+                safeStorageSet(CUSTOM_IMAGES_KEY, JSON.stringify(customImagesMap));
                 refreshAllClubVisuals();
                 renderAdminImagesManager();
                 showToast(`🖼️ Photo mise à jour pour ${slotId} !`, "success");
@@ -2854,7 +2688,7 @@
                     const reader = new FileReader();
                     reader.onload = () => {
                         customImagesMap[foundId] = reader.result;
-                        try { localStorage.setItem(CUSTOM_IMAGES_KEY, JSON.stringify(customImagesMap)); } catch (e) {}
+                        safeStorageSet(CUSTOM_IMAGES_KEY, JSON.stringify(customImagesMap));
                         refreshAllClubVisuals();
                         renderAdminImagesManager();
                     };
@@ -2866,7 +2700,7 @@
 
         function resetCustomClubImages() {
             customImagesMap = {};
-            localStorage.removeItem(CUSTOM_IMAGES_KEY);
+            safeStorageRemove(CUSTOM_IMAGES_KEY);
             refreshAllClubVisuals();
             renderAdminImagesManager();
             updateGoogleSitesExportSummary();
@@ -2884,49 +2718,26 @@
         function buildStandaloneGoogleSitesHtml() {
             const allCustomWords = Array.from(DICTIONNAIRE_SCRABBLE).filter(w => !BASE_WORDS.includes(w));
             let savedCloudCfg = null;
-            try { savedCloudCfg = JSON.parse(localStorage.getItem(CUSTOM_CLOUD_CFG_KEY) || 'null'); } catch (e) {}
+            try { savedCloudCfg = JSON.parse(safeStorageGet(CUSTOM_CLOUD_CFG_KEY) || 'null'); } catch (e) {}
             const bundlePayload = JSON.stringify({
                 customWords: allCustomWords,
                 customImages: customImagesMap || {},
                 cloudConfig: savedCloudCfg
             });
 
-            // Récupère le document HTML complet et injecte le bundle (photos PNG + dictionnaires)
             const docClone = document.documentElement.cloneNode(true);
-            // Fermer toutes les modales secondaires dans le fichier exporté et afficher l'écran d'accueil proprement
             docClone.querySelectorAll('[id$="-modal"]').forEach(m => {
                 if (m.id === 'welcome-modal') m.classList.remove('hidden');
                 else m.classList.add('hidden');
             });
 
-            let rawHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            let rawHtml = '<' + '!DOCTYPE html>\n' + docClone.outerHTML;
             const markerRegex = /\/\* EMBEDDED_EXPORT_DATA_START \*\/[\s\S]*?\/\* EMBEDDED_EXPORT_DATA_END \*\//;
             const replacement = `/* EMBEDDED_EXPORT_DATA_START */\n        const EMBEDDED_CLUB_BUNDLE = ${bundlePayload};\n        /* EMBEDDED_EXPORT_DATA_END */`;
             if (markerRegex.test(rawHtml)) {
                 rawHtml = rawHtml.replace(markerRegex, replacement);
             }
             return rawHtml;
-        }
-
-        function copyGoogleSitesHtmlWithImages() {
-            try {
-                const fullHtml = buildStandaloneGoogleSitesHtml();
-                const ta = document.createElement('textarea');
-                ta.value = fullHtml;
-                ta.style.position = 'fixed';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-
-                const photoCount = Object.keys(customImagesMap || {}).length;
-                const wordCount = DICTIONNAIRE_SCRABBLE.size.toLocaleString('fr-FR');
-                showToast(`📋 HTML copié (${photoCount} photos + ${wordCount} mots) ! Collez-le dans Google Sites → Intégrer le code.`, "success");
-            } catch (err) {
-                console.error("Erreur copie HTML Google Sites :", err);
-                showToast("⚠️ Utilisez le bouton « ⬇️ .html » si le fichier est très volumineux.", "error");
-            }
         }
 
         function downloadGoogleSitesHtmlFile() {
@@ -2951,9 +2762,6 @@
             updateConnectedAccountUI();
         }
 
-        // ---------------------------------------------------------------------
-        // 5. PRÉSENCE EN LIGNE, SALONS & TABLEAU DE BORD ADMIN
-        // ---------------------------------------------------------------------
         function renderOnlinePlayersList() {
             const players = Object.values(onlinePlayersMap);
             const countBadge = document.getElementById('online-players-count');
@@ -3005,9 +2813,7 @@
                     saveLocalMembers();
                     syncAllClubDataForDashboard();
                 });
-            } catch (e) {
-                console.warn("Erreur écoute présence/membres :", e);
-            }
+            } catch (e) {}
         }
 
         function subscribeToClubRooms() {
@@ -3016,18 +2822,14 @@
                 const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'club_rooms');
                 onSnapshot(roomsCol, (snap) => {
                     const rooms = [];
-                    snap.forEach(docSnap => {
-                        rooms.push(docSnap.data());
-                    });
+                    snap.forEach(docSnap => { rooms.push(docSnap.data()); });
                     if (rooms.length) {
                         openRoomsList = rooms;
                         renderLobbyRoomsList();
                         syncAllClubDataForDashboard();
                     }
                 });
-            } catch (e) {
-                console.warn("Erreur écoute salons :", e);
-            }
+            } catch (e) {}
         }
 
         function syncAllClubDataForDashboard() {
@@ -3139,7 +2941,6 @@
             renderAllGameUI();
         }
 
-        // Rendu du plateau 15x15
         function renderBoard() {
             const boardEl = document.getElementById('scrabble-board');
             if (!boardEl) return;
@@ -3188,7 +2989,6 @@
             boardEl.innerHTML = html;
         }
 
-        // Rendu du chevalet
         function renderRack() {
             const rackEl = document.getElementById('player-rack');
             if (!rackEl) return;
@@ -3256,7 +3056,6 @@
             const currentPlayer = gameState.players[gameState.currentPlayerIndex];
             if (!currentPlayer || currentPlayer.isBot) return;
 
-            // Si une tuile temporaire est déjà sur cette case, on la reprend dans le chevalet
             const existingTempIdx = gameState.tempPlacements.findIndex(tp => tp.r === r && tp.c === c);
             if (existingTempIdx !== -1) {
                 const [removed] = gameState.tempPlacements.splice(existingTempIdx, 1);
@@ -3293,7 +3092,6 @@
             updateLiveScorePreview();
         }
 
-        // Modale Joker
         function openJokerModal() {
             const grid = document.getElementById('joker-letters-grid');
             if (grid) {
@@ -3354,7 +3152,6 @@
             updateLiveScorePreview();
         }
 
-        // Calcul et validation des mots posés
         function evaluatePlacements(placements) {
             if (!placements.length) return { valid: false, reason: "Posez au moins une tuile sur le plateau." };
 
@@ -3377,9 +3174,7 @@
                 }
             }
 
-            // Vérification de la continuité et du rattachement
             let touchesExisting = boardIsEmpty;
-            const isHorizontal = rows.size === 1 && (placements.length > 1 || (placements[0].c > 0 && tempGrid[placements[0].r][placements[0].c - 1]) || (placements[0].c < 14 && tempGrid[placements[0].r][placements[0].c + 1]));
 
             if (rows.size === 1) {
                 const r = placements[0].r;
@@ -3499,12 +3294,10 @@
                 return;
             }
 
-            // Fixer les tuiles sur le plateau
             gameState.tempPlacements.forEach(tp => {
                 gameState.board[tp.r][tp.c] = tp.tile;
             });
 
-            // Retirer les tuiles jouées du chevalet et piocher
             const usedIndices = new Set(gameState.tempPlacements.map(tp => tp.rackIndex));
             currentPlayer.rack = currentPlayer.rack.filter((_, idx) => !usedIndices.has(idx));
             drawTilesForPlayer(currentPlayer, usedIndices.size);
@@ -3546,19 +3339,15 @@
             }
         }
 
-        // Intelligence artificielle conviviale du compagnon
         function executeBotTurn() {
             const bot = gameState.players[gameState.currentPlayerIndex];
             if (!bot || !bot.isBot) return;
 
-            const availableLetters = bot.rack.map(t => t.isJoker ? 'E' : t.letter);
             const candidates = Array.from(DICTIONNAIRE_SCRABBLE).filter(w => w.length >= 2 && w.length <= 6);
-            // Mélanger un échantillon pour trouver un coup valide
             for (let i = 0; i < 400; i++) {
                 const word = candidates[Math.floor(Math.random() * candidates.length)];
                 if (!word) continue;
 
-                // Trouver une lettre d'ancrage sur le plateau
                 for (let r = 1; r < 14; r++) {
                     for (let c = 1; c < 14; c++) {
                         const anchor = gameState.board[r][c];
@@ -3570,7 +3359,6 @@
                         const startC = c - posInWord;
                         if (startC < 0 || startC + word.length > 15) continue;
 
-                        // Vérifier si les cases sont libres et si le bot possède les lettres
                         const needed = [];
                         let canPlace = true;
                         const rackCopy = [...bot.rack];
@@ -3611,7 +3399,6 @@
                 }
             }
 
-            // Si aucun mot trouvé, le compagnon échange quelques tuiles et passe son tour
             gameState.history.unshift({
                 turn: gameState.turnNumber,
                 player: bot.name,
@@ -3630,9 +3417,6 @@
             setTimeout(() => bubble.remove(), 2500);
         }
 
-        // ---------------------------------------------------------------------
-        // 7. RENDU DES SCORES, JOURNAL, MODALES D'ACTION & UTILITAIRES
-        // ---------------------------------------------------------------------
         function renderScoreboard() {
             const listEl = document.getElementById('scoreboard-list');
             const mobStrip = document.getElementById('mobile-scoreboard-strip');
@@ -3705,7 +3489,6 @@
             updateLiveScorePreview();
         }
 
-        // Vérificateur rapide de mot
         function checkDictionaryWord() {
             const input = document.getElementById('dict-input');
             const resEl = document.getElementById('dict-result');
@@ -3730,7 +3513,6 @@
                 : `<span class="text-terracotta">❌ « ${w} » n'est pas reconnu.</span>`;
         }
 
-        // Modales utilitaires
         function closeModal(id) {
             document.getElementById(id)?.classList.add('hidden');
         }
@@ -4054,7 +3836,6 @@
             }, 3400);
         }
 
-        // Exposition globale explicite de toutes les fonctions appelées par les attributs onclick="" du HTML
         Object.assign(window, {
             openAdminFromWelcome,
             openAccountFromWelcome,
@@ -4089,6 +3870,7 @@
             handleBulkUploadClubPngs,
             resetCustomClubImages,
             copyGoogleSitesHtmlWithImages,
+            selectManualGoogleSitesTextarea,
             downloadGoogleSitesHtmlFile,
             syncAllClubDataForDashboard,
             syncOwnPresenceNow,
@@ -4136,7 +3918,6 @@
             toggleSound
         });
 
-        // Démarrage initial
         loadCachedDictionaryFromLocal();
         loadLocalMembers();
         refreshAllClubVisuals();
