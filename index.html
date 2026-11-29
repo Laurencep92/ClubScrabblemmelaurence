@@ -978,6 +978,27 @@
                         </div>
                     </div>
 
+                    <!-- Modification du mot de passe (Membre & Administratrice) -->
+                    <div class="bg-white rounded-2xl p-4 border border-linDark space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-serif font-bold text-xs sm:text-sm text-boisDark flex items-center gap-1.5">
+                                <span>🔑</span> Changer mon mot de passe
+                            </h4>
+                            <span id="change-pwd-role-hint" class="text-[10.5px] font-semibold text-bois/70">4 caractères minimum</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="password" id="profile-current-pwd" placeholder="Mot de passe actuel" class="px-3 py-2 rounded-xl bg-lin/40 border border-linDark text-xs font-semibold text-boisDark focus:outline-none focus:border-ardoise">
+                            <input type="password" id="profile-new-pwd" placeholder="Nouveau mot de passe" class="px-3 py-2 rounded-xl bg-lin/40 border border-linDark text-xs font-semibold text-boisDark focus:outline-none focus:border-sauge">
+                            <input type="password" id="profile-confirm-pwd" placeholder="Confirmer le nouveau" class="px-3 py-2 rounded-xl bg-lin/40 border border-linDark text-xs font-semibold text-boisDark focus:outline-none focus:border-sauge" onkeydown="if(event.key==='Enter') handleChangePasswordInProfile()">
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p id="profile-change-pwd-feedback" class="text-xs font-bold"></p>
+                            <button type="button" onclick="handleChangePasswordInProfile()" class="ml-auto py-2 px-4 rounded-xl bg-ardoise hover:opacity-95 text-white text-xs font-bold shadow-sm transition">
+                                Enregistrer le nouveau mot de passe
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- Gestion directe des joueurs en ligne et hors ligne visible dans Mon profil Admin -->
                     <div id="admin-profile-members-manager" class="hidden bg-white rounded-2xl p-3.5 border border-linDark space-y-2">
                         <div class="flex items-center justify-between gap-2">
@@ -1117,6 +1138,24 @@
                             <input type="password" id="admin-gemini-api-key-input" placeholder="Clé API Gemini facultative (si exporté)" class="flex-1 px-3 py-1.5 rounded-xl bg-lin/40 border border-linDark text-xs font-semibold text-boisDark focus:outline-none focus:border-ardoise" onchange="saveAdminGeminiApiKey(this.value)">
                             <button type="button" onclick="saveAdminGeminiApiKey(document.getElementById('admin-gemini-api-key-input')?.value || '')" class="px-3 py-1.5 rounded-xl bg-ardoise hover:opacity-95 text-white text-xs font-bold shadow-sm transition shrink-0">
                                 Enregistrer
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Configuration de la Synchronisation Multi-Appareils (Google Sites & Hors ligne) -->
+                    <div class="bg-white rounded-2xl p-3.5 border-2 border-sauge/50 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="font-serif font-bold text-xs sm:text-sm text-boisDark">☁️ Synchronisation multi-appareils (Tous les joueurs)</h4>
+                            <span id="admin-cloud-config-status" class="px-2 py-0.5 rounded-full bg-lin text-bois/75 text-[10px] font-bold">Auto / Canvas</span>
+                        </div>
+                        <p class="text-[11px] text-bois/80 leading-snug">
+                            Ici dans l'éditeur, la synchronisation est automatique. Pour qu'elle fonctionne aussi sur <strong>Google Sites</strong> entre tous les appareils, collez ici le bloc JSON de votre espace en ligne avant de copier le HTML :
+                        </p>
+                        <textarea id="admin-firebase-config-input" rows="2" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full px-3 py-1.5 rounded-xl bg-lin/40 border border-linDark text-[11px] font-mono text-boisDark focus:outline-none focus:border-sauge"></textarea>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] text-bois/70">Activez l'accès « Anonyme » dans votre console en ligne.</span>
+                            <button type="button" onclick="saveAdminCustomCloudConfig()" class="px-3 py-1.5 rounded-xl bg-sauge hover:bg-saugeDark text-white text-xs font-bold shadow-sm transition shrink-0">
+                                Activer la synchro
                             </button>
                         </div>
                     </div>
@@ -1299,13 +1338,13 @@
                     <div>
                         <label class="block text-xs font-bold text-boisDark mb-1">Mot de passe Administrateur</label>
                         <div class="relative flex items-center">
-                            <input type="password" id="admin-login-password" placeholder="Entrez votre mot de passe (ex : laurence)" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-white border border-linDark text-sm font-semibold focus:outline-none focus:border-ocre" onkeydown="if(event.key==='Enter') handleLoginAdmin()">
+                            <input type="password" id="admin-login-password" placeholder="Entrez votre mot de passe" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-white border border-linDark text-sm font-semibold focus:outline-none focus:border-ocre" onkeydown="if(event.key==='Enter') handleLoginAdmin()">
                             <button type="button" onclick="toggleAdminPwdVisibility()" title="Afficher / masquer le mot de passe" class="absolute right-2.5 text-bois/70 hover:text-boisDark text-xs font-bold">👁️</button>
                         </div>
                     </div>
                     <div id="admin-login-error-msg" class="hidden text-xs font-bold text-terracotta bg-terracotta/10 px-3 py-2 rounded-xl"></div>
                     <div class="flex items-center justify-between gap-2 pt-1">
-                        <span class="text-[11px] text-bois/75">Mot de passe par défaut : <strong class="text-boisDark">laurence</strong></span>
+                        <span id="admin-login-pwd-hint" class="text-[11px] text-bois/75">Accès réservé à l'administratrice</span>
                         <button type="button" onclick="handleLoginAdmin()" class="py-2.5 px-5 rounded-xl bg-ocre hover:opacity-95 text-boisDark border border-bois/25 font-bold text-xs shadow transition">
                             🛡️ Connexion Admin →
                         </button>
@@ -1674,12 +1713,28 @@
         let auth = null;
         let cloudReady = false;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'club-lettres-laurence';
+        const CUSTOM_CLOUD_CFG_KEY = 'club_laurence_custom_cloud_cfg_v1';
+
+        function resolveActiveCloudConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                return JSON.parse(__firebase_config);
+            }
+            if (EMBEDDED_CLUB_BUNDLE && EMBEDDED_CLUB_BUNDLE.cloudConfig && EMBEDDED_CLUB_BUNDLE.cloudConfig.projectId) {
+                return EMBEDDED_CLUB_BUNDLE.cloudConfig;
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem(CUSTOM_CLOUD_CFG_KEY) || 'null');
+                if (saved && saved.projectId) return saved;
+            } catch (e) {}
+            return null;
+        }
 
         async function initFirebaseCloud() {
             const statusBadge = document.getElementById('cloud-sync-status-badge');
+            const adminCfgStatus = document.getElementById('admin-cloud-config-status');
             try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
+                const firebaseConfig = resolveActiveCloudConfig();
+                if (firebaseConfig) {
                     const app = initializeApp(firebaseConfig);
                     auth = getAuth(app);
                     db = getFirestore(app);
@@ -1694,8 +1749,12 @@
                         if (user) {
                             cloudReady = true;
                             if (statusBadge) {
-                                statusBadge.textContent = "🟢 Connecté au nuage du club";
+                                statusBadge.textContent = "🟢 Synchronisé sur tous les appareils";
                                 statusBadge.className = "px-2 py-0.5 rounded-full bg-sauge/20 text-saugeDark font-bold";
+                            }
+                            if (adminCfgStatus) {
+                                adminCfgStatus.textContent = "🟢 Synchro active";
+                                adminCfgStatus.className = "px-2 py-0.5 rounded-full bg-sauge/20 text-saugeDark text-[10px] font-bold";
                             }
                             subscribeToSharedClubDictionary();
                             subscribeToClubMembersAndPresence();
@@ -1706,12 +1765,41 @@
                     if (statusBadge) {
                         statusBadge.textContent = "🟡 Mode local (hors ligne)";
                     }
+                    if (adminCfgStatus) {
+                        adminCfgStatus.textContent = "🟡 Configuration requise hors Canvas";
+                    }
                 }
             } catch (err) {
                 console.warn("Firebase non disponible, bascule en sauvegarde locale :", err);
                 if (statusBadge) {
                     statusBadge.textContent = "🟡 Mode local actif";
                 }
+            }
+        }
+
+        function saveAdminCustomCloudConfig() {
+            const input = document.getElementById('admin-firebase-config-input');
+            const raw = (input?.value || '').trim();
+            if (!raw) {
+                localStorage.removeItem(CUSTOM_CLOUD_CFG_KEY);
+                showToast("Configuration personnalisée effacée.", "info");
+                return;
+            }
+            try {
+                // Accepte soit du JSON pur, soit un extrait contenant { apiKey: ... }
+                const jsonStart = raw.indexOf('{');
+                const jsonEnd = raw.lastIndexOf('}');
+                const cleanStr = (jsonStart !== -1 && jsonEnd !== -1) ? raw.slice(jsonStart, jsonEnd + 1) : raw;
+                const parsed = Function('"use strict";return (' + cleanStr + ')')();
+                if (!parsed || !parsed.projectId) {
+                    showToast("❌ Format invalide : vérifiez que « projectId » est présent.", "error");
+                    return;
+                }
+                localStorage.setItem(CUSTOM_CLOUD_CFG_KEY, JSON.stringify(parsed));
+                showToast("☁️ Configuration enregistrée ! Connexion en cours...", "success");
+                initFirebaseCloud();
+            } catch (e) {
+                showToast("❌ Impossible de lire cette configuration.", "error");
             }
         }
 
@@ -1747,7 +1835,7 @@
         const LOCAL_DICT_STORAGE_KEY = 'club_laurence_shared_dict_v1';
         const LOCAL_DICT_META_KEY = 'club_laurence_shared_dict_meta_v1';
         /* EMBEDDED_EXPORT_DATA_START */
-        const EMBEDDED_CLUB_BUNDLE = { customWords: [], customImages: {} };
+        const EMBEDDED_CLUB_BUNDLE = { customWords: [], customImages: {}, cloudConfig: null };
         /* EMBEDDED_EXPORT_DATA_END */
 
         function normalizeFrenchWord(raw) {
@@ -1950,7 +2038,7 @@
 
             feedback.classList.remove('hidden', 'text-terracotta', 'text-saugeDark');
 
-            if (pwd !== 'laurence' && pwd !== 'admin' && pwd !== 'club' && !currentAccount?.isAdmin) {
+            if (pwd !== getEffectiveAdminPassword() && !currentAccount?.isAdmin) {
                 feedback.textContent = "❌ Mot de passe administrateur incorrect.";
                 feedback.classList.add('text-terracotta');
                 return;
@@ -2160,121 +2248,70 @@
             if (tab === 'admin') {
                 const prev = document.getElementById('admin-login-preview-avatar');
                 if (prev) prev.innerHTML = renderAvatarHtml('laurence');
+                const hintEl = document.getElementById('admin-login-pwd-hint');
+                if (hintEl) {
+                    hintEl.textContent = "Accès réservé à l'administratrice";
+                }
             }
         }
 
-        function switchConnectedSubTab(subTab) {
+        function switchConnectedSubTab(sub) {
             const subTabs = ['profile', 'dashboard', 'images'];
-            subTabs.forEach(st => {
-                const btn = document.getElementById(`connected-tab-${st}-btn`);
-                const panel = document.getElementById(`connected-${st}-panel`);
+            subTabs.forEach(s => {
+                const btn = document.getElementById(`connected-tab-${s}-btn`);
+                const panel = document.getElementById(`connected-${s}-panel`);
                 if (btn) {
-                    btn.className = st === subTab
+                    btn.className = s === sub
                         ? 'py-2 rounded-xl font-bold text-xs transition bg-white text-boisDark shadow-sm'
                         : 'py-2 rounded-xl font-bold text-xs transition text-bois/75 hover:text-boisDark';
                 }
                 if (panel) {
-                    panel.classList.toggle('hidden', st !== subTab);
+                    panel.classList.toggle('hidden', s !== sub);
                 }
             });
-            if (subTab === 'dashboard') {
-                syncAllClubDataForDashboard();
-            } else if (subTab === 'images') {
-                renderAdminImagesManager();
-            }
+            if (sub === 'dashboard') syncAllClubDataForDashboard();
+            if (sub === 'images') renderAdminImagesManager();
         }
 
-        function updateConnectedAccountUI() {
-            const label = document.getElementById('account-label');
-            const mini = document.getElementById('account-avatar-mini');
-            const portrait = document.getElementById('connected-user-portrait');
-            const nameEl = document.getElementById('connected-user-name');
-            const badgeEl = document.getElementById('connected-user-badge');
-            const adminHeaderBtn = document.getElementById('admin-header-btn');
-            const welcomeGuestBanner = document.getElementById('welcome-member-guest-banner');
-            const welcomeConnBanner = document.getElementById('welcome-member-connected-banner');
-            const welcomeModesBox = document.getElementById('welcome-game-modes-box');
-            const welcomeAdminBtn = document.getElementById('welcome-admin-tab-btn');
-
-            if (currentAccount) {
-                if (label) label.textContent = currentAccount.username;
-                if (mini) mini.innerHTML = renderAvatarHtml(currentAccount.avatarId, 'w-full h-full text-xs');
-                if (portrait) portrait.innerHTML = renderAvatarHtml(currentAccount.avatarId, 'w-full h-full text-3xl');
-                if (nameEl) nameEl.textContent = currentAccount.username;
-                if (badgeEl) {
-                    badgeEl.textContent = currentAccount.isAdmin ? '🛡️ Administratrice' : (currentAccount.isGuest ? 'Mode Invité' : 'Membre connecté');
-                }
-                if (adminHeaderBtn) adminHeaderBtn.classList.toggle('hidden', !currentAccount.isAdmin);
-
-                if (!currentAccount.isGuest) {
-                    welcomeGuestBanner?.classList.add('hidden');
-                    welcomeConnBanner?.classList.remove('hidden');
-                    welcomeModesBox?.classList.remove('hidden');
-                    const wAvatar = document.getElementById('welcome-connected-avatar');
-                    const wName = document.getElementById('welcome-connected-name');
-                    if (wAvatar) wAvatar.innerHTML = renderAvatarHtml(currentAccount.avatarId, 'w-full h-full text-4xl');
-                    if (wName) wName.textContent = `Bonjour, ${currentAccount.username} !`;
-                    if (welcomeAdminBtn) welcomeAdminBtn.classList.toggle('hidden', !currentAccount.isAdmin);
-                } else {
-                    welcomeGuestBanner?.classList.remove('hidden');
-                    welcomeConnBanner?.classList.add('hidden');
-                    welcomeModesBox?.classList.remove('hidden');
-                }
-            } else {
-                if (label) label.textContent = 'Membre';
-                if (mini) mini.innerHTML = '👤';
-                if (portrait) portrait.innerHTML = renderAvatarHtml('pooky', 'w-full h-full text-3xl');
-                if (nameEl) nameEl.textContent = 'Invité';
-                if (badgeEl) badgeEl.textContent = 'En attente de connexion';
-                adminHeaderBtn?.classList.add('hidden');
-                welcomeGuestBanner?.classList.remove('hidden');
-                welcomeConnBanner?.classList.add('hidden');
-                welcomeModesBox?.classList.add('hidden');
-            }
-
-            if (gameState && gameState.players && gameState.players[0]) {
-                gameState.players[0].name = currentAccount ? currentAccount.username : 'Vous';
-                gameState.players[0].avatarId = currentAccount ? currentAccount.avatarId : 'pooky';
-                renderScoreboard();
+        function getEffectiveAdminPassword() {
+            try {
+                return localStorage.getItem('club_laurence_admin_pwd_v1') || 'Mjf1992!';
+            } catch (e) {
+                return 'Mjf1992!';
             }
         }
-
-        // Connexion Administratrice (Mme Laurence)
-        const ADMIN_PWD_STORAGE_KEY = 'club_laurence_admin_pwd_v1';
 
         function toggleAdminPwdVisibility() {
-            const inp = document.getElementById('admin-login-password');
-            if (!inp) return;
-            inp.type = inp.type === 'password' ? 'text' : 'password';
+            const input = document.getElementById('admin-login-password');
+            if (input) {
+                input.type = input.type === 'password' ? 'text' : 'password';
+            }
         }
 
-        async function handleLoginAdmin() {
-            const rawUser = (document.getElementById('admin-login-username')?.value || '').trim().toLowerCase().replace(/\s+/g, '');
-            const pwd = (document.getElementById('admin-login-password')?.value || '').trim();
+        function handleLoginAdmin() {
+            const userInp = document.getElementById('admin-login-username');
+            const pwdInp = document.getElementById('admin-login-password');
             const errEl = document.getElementById('admin-login-error-msg');
-            errEl?.classList.add('hidden');
+            const rawUser = (userInp?.value || '').trim().toLowerCase().replace(/\s+/g, '');
+            const rawPwd = (pwdInp?.value || '').trim();
 
-            const validAdminIds = ['mmelaurence', 'laurence', 'admin', 'madamelaurence'];
-            const savedCustomPwd = localStorage.getItem(ADMIN_PWD_STORAGE_KEY) || '';
-            const validPasswords = ['laurence', 'Laurence', 'LAURENCE', 'admin', 'club', 'mmelaurence'];
-            if (savedCustomPwd) validPasswords.push(savedCustomPwd);
-
-            if (!validAdminIds.includes(rawUser)) {
+            if (rawUser !== 'mmelaurence' && rawUser !== 'laurence') {
                 if (errEl) {
-                    errEl.textContent = "❌ Identifiant administrateur non reconnu. Utilisez « mmelaurence ».";
+                    errEl.textContent = "❌ Identifiant administrateur non reconnu.";
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (rawPwd !== getEffectiveAdminPassword()) {
+                if (errEl) {
+                    errEl.textContent = "❌ Mot de passe administrateur incorrect.";
                     errEl.classList.remove('hidden');
                 }
                 return;
             }
 
-            if (!pwd || (!validPasswords.includes(pwd) && pwd.toLowerCase() !== 'laurence')) {
-                if (errEl) {
-                    errEl.textContent = "❌ Mot de passe incorrect. Tapez « laurence » (cliquez sur 👁️ pour vérifier la saisie).";
-                    errEl.classList.remove('hidden');
-                }
-                return;
-            }
-
+            if (errEl) errEl.classList.add('hidden');
+            if (pwdInp) pwdInp.value = '';
             currentAccount = {
                 username: 'Mme Laurence',
                 avatarId: 'laurence',
@@ -2283,46 +2320,37 @@
             };
             saveLocalMembers();
             updateConnectedAccountUI();
-            closeModal('account-modal');
-            showToast("🛡️ Bienvenue Mme Laurence ! Votre tableau de bord est prêt.", "success");
             syncOwnPresenceNow();
+            closeModal('account-modal');
+            showToast("🛡️ Bienvenue Mme Laurence ! Accès Administrateur activé.", "success");
         }
 
-        // Connexion Membre
         async function handleLoginMember() {
-            const username = (document.getElementById('login-username')?.value || '').trim();
-            const password = (document.getElementById('login-password')?.value || '').trim();
+            const userInp = document.getElementById('login-username');
+            const pwdInp = document.getElementById('login-password');
             const errEl = document.getElementById('login-error-msg');
-            errEl?.classList.add('hidden');
+            const uname = (userInp?.value || '').trim();
+            const pwd = (pwdInp?.value || '').trim();
 
-            if (!username || !password) {
+            if (!uname || !pwd) {
                 if (errEl) {
-                    errEl.textContent = "Veuillez saisir votre identifiant et votre mot de passe.";
+                    errEl.textContent = "❌ Veuillez entrer votre identifiant et votre mot de passe.";
                     errEl.classList.remove('hidden');
                 }
                 return;
             }
 
-            let found = registeredMembers.find(m => m.username.toLowerCase() === username.toLowerCase() && m.password === password);
-
-            if (!found && cloudReady && db) {
-                try {
-                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'club_members', username.toLowerCase()));
-                    if (snap.exists() && snap.data().password === password) {
-                        found = snap.data();
-                        registeredMembers.push(found);
-                    }
-                } catch (e) {}
-            }
-
-            if (!found) {
+            const found = registeredMembers.find(m => m.username.toLowerCase() === uname.toLowerCase());
+            if (!found || found.password !== pwd) {
                 if (errEl) {
-                    errEl.textContent = "❌ Identifiant introuvable ou mot de passe incorrect.";
+                    errEl.textContent = "❌ Identifiant ou mot de passe incorrect.";
                     errEl.classList.remove('hidden');
                 }
                 return;
             }
 
+            if (errEl) errEl.classList.add('hidden');
+            if (pwdInp) pwdInp.value = '';
             currentAccount = {
                 username: found.username,
                 avatarId: found.avatarId || 'pooky',
@@ -2331,9 +2359,58 @@
             };
             saveLocalMembers();
             updateConnectedAccountUI();
-            closeModal('account-modal');
-            showToast(`🎉 Bon retour au club, ${found.username} !`, "success");
             syncOwnPresenceNow();
+            closeModal('account-modal');
+            showToast(`👋 Bonjour ${found.username} !`, "success");
+        }
+
+        function handleChangePasswordInProfile() {
+            const currInp = document.getElementById('profile-current-pwd');
+            const newInp = document.getElementById('profile-new-pwd');
+            const confInp = document.getElementById('profile-confirm-pwd');
+            const fb = document.getElementById('profile-change-pwd-feedback');
+            if (!currentAccount || !fb) return;
+
+            const curr = (currInp?.value || '').trim();
+            const next = (newInp?.value || '').trim();
+            const conf = (confInp?.value || '').trim();
+
+            fb.classList.remove('text-terracotta', 'text-saugeDark');
+
+            if (next.length < 4) {
+                fb.textContent = "❌ 4 caractères minimum requis.";
+                fb.classList.add('text-terracotta');
+                return;
+            }
+            if (next !== conf) {
+                fb.textContent = "❌ Les deux nouveaux mots de passe ne correspondent pas.";
+                fb.classList.add('text-terracotta');
+                return;
+            }
+
+            if (currentAccount.isAdmin) {
+                if (curr !== getEffectiveAdminPassword()) {
+                    fb.textContent = "❌ Mot de passe actuel incorrect.";
+                    fb.classList.add('text-terracotta');
+                    return;
+                }
+                localStorage.setItem('club_laurence_admin_pwd_v1', next);
+            } else {
+                const idx = registeredMembers.findIndex(m => m.username.toLowerCase() === currentAccount.username.toLowerCase());
+                if (idx === -1 || registeredMembers[idx].password !== curr) {
+                    fb.textContent = "❌ Mot de passe actuel incorrect.";
+                    fb.classList.add('text-terracotta');
+                    return;
+                }
+                registeredMembers[idx].password = next;
+                saveLocalMembers();
+            }
+
+            if (currInp) currInp.value = '';
+            if (newInp) newInp.value = '';
+            if (confInp) confInp.value = '';
+            fb.textContent = "✅ Mot de passe mis à jour !";
+            fb.classList.add('text-saugeDark');
         }
 
         function logoutMember() {
@@ -2341,9 +2418,62 @@
             saveLocalMembers();
             updateConnectedAccountUI();
             closeModal('account-modal');
-            const welcomeModal = document.getElementById('welcome-modal');
-            if (welcomeModal) welcomeModal.classList.remove('hidden');
+            document.getElementById('welcome-modal')?.classList.remove('hidden');
             showToast("Vous avez été déconnecté.", "info");
+        }
+
+        function updateConnectedAccountUI() {
+            const accLabel = document.getElementById('account-label');
+            const accMini = document.getElementById('account-avatar-mini');
+            const adminHeaderBtn = document.getElementById('admin-header-btn');
+            const connName = document.getElementById('connected-user-name');
+            const connBadge = document.getElementById('connected-user-badge');
+            const connSub = document.getElementById('connected-user-subtitle');
+            const connPort = document.getElementById('connected-user-portrait');
+
+            const wGuest = document.getElementById('welcome-member-guest-banner');
+            const wConn = document.getElementById('welcome-member-connected-banner');
+            const wModes = document.getElementById('welcome-game-modes-box');
+            const wAdminBtn = document.getElementById('welcome-admin-tab-btn');
+
+            if (currentAccount) {
+                if (accLabel) accLabel.textContent = currentAccount.username;
+                if (accMini) accMini.innerHTML = renderAvatarHtml(currentAccount.avatarId);
+                if (connName) connName.textContent = currentAccount.username;
+                if (connPort) connPort.innerHTML = renderAvatarHtml(currentAccount.avatarId);
+                if (connBadge) {
+                    connBadge.textContent = currentAccount.isAdmin ? '🛡️ Administratrice' : (currentAccount.isGuest ? 'Invité' : 'Membre du club');
+                }
+                if (connSub) {
+                    connSub.textContent = currentAccount.isAdmin ? 'Gestion complète du club' : 'Session active au salon';
+                }
+                adminHeaderBtn?.classList.toggle('hidden', !currentAccount.isAdmin);
+                wAdminBtn?.classList.toggle('hidden', !currentAccount.isAdmin);
+
+                if (!currentAccount.isGuest) {
+                    wGuest?.classList.add('hidden');
+                    wConn?.classList.remove('hidden');
+                    const wAvatar = document.getElementById('welcome-connected-avatar');
+                    const wName = document.getElementById('welcome-connected-name');
+                    if (wAvatar) wAvatar.innerHTML = renderAvatarHtml(currentAccount.avatarId);
+                    if (wName) wName.textContent = `Bonjour, ${currentAccount.username} !`;
+                } else {
+                    wGuest?.classList.remove('hidden');
+                    wConn?.classList.add('hidden');
+                }
+                wModes?.classList.remove('hidden');
+            } else {
+                if (accLabel) accLabel.textContent = 'Membre';
+                if (accMini) accMini.textContent = '👤';
+                if (connName) connName.textContent = 'Invité';
+                if (connBadge) connBadge.textContent = 'Visiteur';
+                if (connPort) connPort.innerHTML = renderAvatarHtml('pooky');
+                adminHeaderBtn?.classList.add('hidden');
+                wAdminBtn?.classList.add('hidden');
+                wGuest?.classList.remove('hidden');
+                wConn?.classList.add('hidden');
+                wModes?.classList.add('hidden');
+            }
         }
 
         // Assistant d'inscription en 4 étapes
@@ -2359,37 +2489,42 @@
             const grid = document.getElementById('register-avatar-grid');
             if (!grid) return;
             grid.innerHTML = COMPANIONS.map(c => {
-                const selected = c.id === selectedRegisterAvatarId;
+                const sel = c.id === selectedRegisterAvatarId;
                 return `
-                    <button type="button" onclick="selectRegisterAvatar('${c.id}')" class="p-2 rounded-2xl border-2 transition flex flex-col items-center gap-1 ${selected ? 'bg-sauge/15 border-sauge shadow-md scale-105' : 'bg-white border-linDark hover:border-ocre'}">
+                    <button type="button" onclick="selectRegisterAvatar('${c.id}')" class="p-2 rounded-2xl border-2 transition flex flex-col items-center gap-1 ${sel ? 'bg-sauge/15 border-sauge shadow' : 'bg-white border-linDark hover:border-ocre'}">
                         <div class="w-12 h-12 rounded-xl overflow-hidden">${renderAvatarHtml(c.id)}</div>
-                        <span class="text-[11px] font-bold text-boisDark truncate w-full text-center">${c.name}</span>
+                        <span class="font-bold text-[11px] text-boisDark truncate w-full text-center">${c.name}</span>
                     </button>
                 `;
             }).join('');
-            selectRegisterAvatar(selectedRegisterAvatarId, false);
+            updateRegisterHeroPreview();
         }
 
-        function selectRegisterAvatar(id, rerender = true) {
+        function selectRegisterAvatar(id) {
             selectedRegisterAvatarId = id;
-            const comp = COMPANIONS.find(c => c.id === id) || COMPANIONS[0];
-            const heroAvatar = document.getElementById('reg-step1-hero-avatar');
-            const heroTitle = document.getElementById('reg-step1-hero-title');
-            const heroSpeech = document.getElementById('reg-step1-speech-bubble');
-            const speciesBadge = document.getElementById('reg-step1-species-badge');
-            const selLabel = document.getElementById('register-selected-avatar-label');
+            renderRegisterAvatarGrid();
+            regenerateUsernameChoices();
+        }
 
-            if (heroAvatar) heroAvatar.innerHTML = renderAvatarHtml(comp.id, 'w-full h-full text-6xl');
-            if (heroTitle) heroTitle.textContent = `Bonjour ! Moi c'est ${comp.name}`;
-            if (heroSpeech) heroSpeech.textContent = `« ${comp.bio} Choisis-moi comme compagnon ! »`;
-            if (speciesBadge) speciesBadge.textContent = comp.species;
-            if (selLabel) selLabel.textContent = `Compagnon sélectionné : ${comp.name}`;
-            if (rerender) renderRegisterAvatarGrid();
+        function updateRegisterHeroPreview() {
+            const comp = COMPANIONS.find(c => c.id === selectedRegisterAvatarId) || COMPANIONS[0];
+            ['1', '2'].forEach(step => {
+                const av = document.getElementById(`reg-step${step}-hero-avatar`);
+                const sp = document.getElementById(`reg-step${step}-species-badge`);
+                const ti = document.getElementById(`reg-step${step}-hero-title`);
+                const sb = document.getElementById(`reg-step${step}-speech-bubble`);
+                if (av) av.innerHTML = renderAvatarHtml(comp.id);
+                if (sp) sp.textContent = comp.species;
+                if (ti) ti.textContent = `Bonjour, je suis ${comp.name} !`;
+                if (sb) sb.textContent = comp.bio;
+            });
+            const lbl = document.getElementById('register-selected-avatar-label');
+            if (lbl) lbl.textContent = `Compagnon sélectionné : ${comp.name} (${comp.species})`;
         }
 
         function regenerateUsernameChoices() {
             const comp = COMPANIONS.find(c => c.id === selectedRegisterAvatarId) || COMPANIONS[0];
-            const adjectives = ['Malin', 'Joyeux', 'Rapide', 'Astucieux', 'Sage', 'Habile', 'Plume', 'Soleil'];
+            const adjectives = ['Malin', 'Joyeux', 'Futé', 'Rapide', 'Sage', 'Curieux', 'Brillant', 'Astucieux'];
             const choices = [];
             while (choices.length < 3) {
                 const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
@@ -2398,61 +2533,45 @@
                 if (!choices.includes(candidate)) choices.push(candidate);
             }
             selectedRegisterUsername = choices[0];
-
-            const step2Avatar = document.getElementById('reg-step2-hero-avatar');
-            const step2Title = document.getElementById('reg-step2-hero-title');
-            const step2Speech = document.getElementById('reg-step2-speech-bubble');
-            const step2Species = document.getElementById('reg-step2-species-badge');
-            if (step2Avatar) step2Avatar.innerHTML = renderAvatarHtml(comp.id, 'w-full h-full text-6xl');
-            if (step2Title) step2Title.textContent = `${comp.name} te propose ces identifiants :`;
-            if (step2Speech) step2Speech.textContent = `« Cliquez sur celui qui vous plaît le plus pour jouer au club ! »`;
-            if (step2Species) step2Species.textContent = comp.species;
-
-            renderUsernameOptions(choices);
-        }
-
-        function renderUsernameOptions(choices) {
-            const container = document.getElementById('register-username-options');
-            if (!container) return;
-            container.innerHTML = choices.map(u => {
-                const isSel = u === selectedRegisterUsername;
-                return `
-                    <button type="button" onclick="pickRegisterUsername('${u}')" class="p-3 rounded-2xl border-2 text-center font-serif font-bold text-sm transition ${isSel ? 'bg-ardoise text-white border-ardoise shadow-md' : 'bg-white text-boisDark border-linDark hover:border-ardoise'}">
+            const box = document.getElementById('register-username-options');
+            if (box) {
+                box.innerHTML = choices.map(u => `
+                    <button type="button" onclick="pickRegisterUsername('${u}')" class="p-3 rounded-2xl border-2 text-center font-bold text-xs transition ${u === selectedRegisterUsername ? 'bg-ardoise text-white border-ardoise shadow' : 'bg-white text-boisDark border-linDark hover:border-ardoise'}">
                         ${u}
                     </button>
-                `;
-            }).join('');
+                `).join('');
+            }
         }
 
         function pickRegisterUsername(u) {
             selectedRegisterUsername = u;
-            const btns = document.querySelectorAll('#register-username-options button');
-            btns.forEach(b => {
-                const match = b.textContent.trim() === u;
-                b.className = `p-3 rounded-2xl border-2 text-center font-serif font-bold text-sm transition ${match ? 'bg-ardoise text-white border-ardoise shadow-md' : 'bg-white text-boisDark border-linDark hover:border-ardoise'}`;
-            });
+            const box = document.getElementById('register-username-options');
+            if (box) {
+                Array.from(box.children).forEach(btn => {
+                    const isSel = btn.textContent.trim() === u;
+                    btn.className = isSel
+                        ? 'p-3 rounded-2xl border-2 text-center font-bold text-xs transition bg-ardoise text-white border-ardoise shadow'
+                        : 'p-3 rounded-2xl border-2 text-center font-bold text-xs transition bg-white text-boisDark border-linDark hover:border-ardoise';
+                });
+            }
         }
 
         function goToRegisterStep(step) {
             currentRegisterStep = step;
-            for (let i = 1; i <= 4; i++) {
-                const panel = document.getElementById(`register-step-${i}`);
-                const pill = document.getElementById(`reg-step-pill-${i}`);
-                if (panel) panel.classList.toggle('hidden', i !== step);
+            [1, 2, 3, 4].forEach(s => {
+                document.getElementById(`register-step-${s}`)?.classList.toggle('hidden', s !== step);
+                const pill = document.getElementById(`reg-step-pill-${s}`);
                 if (pill) {
-                    pill.className = i === step
+                    pill.className = s === step
                         ? 'flex-1 py-1 px-2 rounded-xl text-center text-[11px] font-bold bg-sauge text-white'
                         : 'flex-1 py-1 px-2 rounded-xl text-center text-[11px] font-bold text-bois/60';
                 }
-            }
-            if (step === 2) regenerateUsernameChoices();
-            if (step === 3) {
-                const sum = document.getElementById('reg-summary-username');
-                if (sum) sum.textContent = selectedRegisterUsername;
-            }
+            });
             document.getElementById('reg-prev-btn')?.classList.toggle('hidden', step === 1);
             document.getElementById('reg-next-btn')?.classList.toggle('hidden', step === 4);
             document.getElementById('reg-finish-btn')?.classList.toggle('hidden', step !== 4);
+            const sum = document.getElementById('reg-summary-username');
+            if (sum) sum.textContent = selectedRegisterUsername;
         }
 
         function nextRegisterStep() {
@@ -2462,7 +2581,7 @@
                 const pwd = (document.getElementById('reg-password')?.value || '').trim();
                 if (pwd.length < 4) {
                     if (errEl) {
-                        errEl.textContent = "Le mot de passe doit contenir au moins 4 caractères.";
+                        errEl.textContent = "❌ Le mot de passe doit contenir au moins 4 caractères.";
                         errEl.classList.remove('hidden');
                     }
                     return;
@@ -2480,11 +2599,10 @@
             const q = document.getElementById('reg-secret-question')?.value || '';
             const ans = (document.getElementById('reg-secret-answer')?.value || '').trim();
             const errEl = document.getElementById('register-error-msg');
-            errEl?.classList.add('hidden');
 
-            if (pwd.length < 4 || !ans) {
+            if (!ans) {
                 if (errEl) {
-                    errEl.textContent = "Veuillez renseigner un mot de passe (4 car. min) et une réponse secrète.";
+                    errEl.textContent = "❌ Veuillez indiquer une réponse secrète.";
                     errEl.classList.remove('hidden');
                 }
                 return;
@@ -2510,211 +2628,174 @@
 
             if (cloudReady && db) {
                 try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'club_members', newMember.username.toLowerCase()), newMember);
+                    const key = newMember.username.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'club_members', key), newMember);
                 } catch (e) {}
             }
 
             updateConnectedAccountUI();
+            syncOwnPresenceNow();
             closeModal('account-modal');
             document.getElementById('welcome-new-member-guide-box')?.classList.remove('hidden');
-            showToast(`✨ Profil ${newMember.username} créé avec succès !`, "success");
-            syncOwnPresenceNow();
+            showToast(`🎉 Profil ${newMember.username} créé avec succès !`, "success");
         }
 
-        // Récupération mot de passe
         function toggleForgotPasswordPanel(show) {
             document.getElementById('forgot-password-panel')?.classList.toggle('hidden', !show);
         }
 
-        let recoveredMemberRecord = null;
-        async function lookupSecretQuestion() {
+        let recoveringMemberIndex = -1;
+        function lookupSecretQuestion() {
             const uname = (document.getElementById('recover-username')?.value || '').trim().toLowerCase();
             const fb = document.getElementById('recover-feedback');
-            fb?.classList.add('hidden');
-            let found = registeredMembers.find(m => m.username.toLowerCase() === uname);
-            if (!found && cloudReady && db) {
-                try {
-                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'club_members', uname));
-                    if (snap.exists()) found = snap.data();
-                } catch (e) {}
-            }
-            if (!found) {
+            const qBox = document.getElementById('recover-question-box');
+            recoveringMemberIndex = registeredMembers.findIndex(m => m.username.toLowerCase() === uname);
+
+            if (recoveringMemberIndex === -1) {
                 if (fb) {
                     fb.textContent = "❌ Aucun compte trouvé avec cet identifiant.";
                     fb.className = "text-xs font-bold text-terracotta";
+                    fb.classList.remove('hidden');
                 }
+                qBox?.classList.add('hidden');
                 return;
             }
-            recoveredMemberRecord = found;
-            document.getElementById('recover-question-box')?.classList.remove('hidden');
-            document.getElementById('recover-found-username-banner').textContent = `Compte : ${found.username}`;
-            document.getElementById('recover-question-text').textContent = found.secretQuestion;
+
+            const m = registeredMembers[recoveringMemberIndex];
+            fb?.classList.add('hidden');
+            qBox?.classList.remove('hidden');
+            document.getElementById('recover-found-username-banner').textContent = `Compte trouvé : ${m.username}`;
+            document.getElementById('recover-question-text').textContent = m.secretQuestion;
         }
 
-        async function resetPasswordWithSecret() {
+        function resetPasswordWithSecret() {
+            if (recoveringMemberIndex === -1) return;
+            const m = registeredMembers[recoveringMemberIndex];
             const ans = (document.getElementById('recover-answer')?.value || '').trim().toLowerCase();
             const newPwd = (document.getElementById('recover-new-password')?.value || '').trim();
             const fb = document.getElementById('recover-feedback');
-            if (!recoveredMemberRecord) return;
-            if (ans !== recoveredMemberRecord.secretAnswer || newPwd.length < 4) {
+
+            if (ans !== (m.secretAnswer || '').toLowerCase()) {
                 if (fb) {
-                    fb.textContent = "❌ Réponse secrète incorrecte ou mot de passe trop court.";
+                    fb.textContent = "❌ La réponse secrète ne correspond pas.";
                     fb.className = "text-xs font-bold text-terracotta";
+                    fb.classList.remove('hidden');
                 }
                 return;
             }
-            recoveredMemberRecord.password = newPwd;
-            saveLocalMembers();
-            if (cloudReady && db) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'club_members', recoveredMemberRecord.username.toLowerCase()), recoveredMemberRecord);
-                } catch (e) {}
+            if (newPwd.length < 4) {
+                if (fb) {
+                    fb.textContent = "❌ Le nouveau mot de passe doit contenir au moins 4 caractères.";
+                    fb.className = "text-xs font-bold text-terracotta";
+                    fb.classList.remove('hidden');
+                }
+                return;
             }
-            currentAccount = {
-                username: recoveredMemberRecord.username,
-                avatarId: recoveredMemberRecord.avatarId,
-                isAdmin: false,
-                isGuest: false
-            };
+
+            m.password = newPwd;
+            currentAccount = { username: m.username, avatarId: m.avatarId, isAdmin: false, isGuest: false };
             saveLocalMembers();
             updateConnectedAccountUI();
             closeModal('account-modal');
-            showToast("🔑 Mot de passe mis à jour ! Vous êtes connecté.", "success");
+            showToast("🔑 Mot de passe réinitialisé et session ouverte !", "success");
         }
 
         // ---------------------------------------------------------------------
-        // 5. PRÉSENCE EN LIGNE, SALONS & TABLEAU DE BORD ADMIN
+        // 6. MOTEUR DU PLATEAU 15x15, SAC DE TUILES & RÈGLES DU JEU
         // ---------------------------------------------------------------------
-        async function syncOwnPresenceNow() {
-            const name = currentAccount ? currentAccount.username : 'Visiteur';
-            const avatarId = currentAccount ? currentAccount.avatarId : 'pooky';
-            const key = name.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'visiteur';
-            const entry = {
-                username: name,
-                avatarId,
-                isAdmin: !!currentAccount?.isAdmin,
-                lastSeen: Date.now()
-            };
-            onlinePlayersMap[key] = entry;
-            renderOnlinePlayersList();
+        const BOARD_SIZE = 15;
+        const SPECIAL_CELLS = {
+            '0,0':'TW','0,7':'TW','0,14':'TW','7,0':'TW','7,14':'TW','14,0':'TW','14,7':'TW','14,14':'TW',
+            '1,1':'DW','2,2':'DW','3,3':'DW','4,4':'DW','1,13':'DW','2,12':'DW','3,11':'DW','4,10':'DW',
+            '13,1':'DW','12,2':'DW','11,3':'DW','10,4':'DW','13,13':'DW','12,12':'DW','11,11':'DW','10,10':'DW',
+            '7,7':'STAR',
+            '1,5':'TL','1,9':'TL','5,1':'TL','5,5':'TL','5,9':'TL','5,13':'TL',
+            '9,1':'TL','9,5':'TL','9,9':'TL','9,13':'TL','13,5':'TL','13,9':'TL',
+            '0,3':'DL','0,11':'DL','2,6':'DL','2,8':'DL','3,0':'DL','3,7':'DL','3,14':'DL',
+            '6,2':'DL','6,6':'DL','6,8':'DL','6,12':'DL','7,3':'DL','7,11':'DL',
+            '8,2':'DL','8,6':'DL','8,8':'DL','8,12':'DL','11,0':'DL','11,7':'DL','11,14':'DL',
+            '12,6':'DL','12,8':'DL','14,3':'DL','14,11':'DL'
+        };
 
-            if (cloudReady && db) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', key), entry);
-                } catch (e) {}
-            }
+        const TILE_DISTRIBUTION = [
+            { letter: '', count: 2, points: 0, isJoker: true },
+            { letter: 'A', count: 9, points: 1 }, { letter: 'B', count: 2, points: 3 },
+            { letter: 'C', count: 2, points: 3 }, { letter: 'D', count: 3, points: 2 },
+            { letter: 'E', count: 15, points: 1 }, { letter: 'F', count: 2, points: 4 },
+            { letter: 'G', count: 2, points: 2 }, { letter: 'H', count: 2, points: 4 },
+            { letter: 'I', count: 8, points: 1 }, { letter: 'J', count: 1, points: 8 },
+            { letter: 'K', count: 1, points: 10 }, { letter: 'L', count: 5, points: 1 },
+            { letter: 'M', count: 3, points: 2 }, { letter: 'N', count: 6, points: 1 },
+            { letter: 'O', count: 6, points: 1 }, { letter: 'P', count: 2, points: 3 },
+            { letter: 'Q', count: 1, points: 8 }, { letter: 'R', count: 6, points: 1 },
+            { letter: 'S', count: 6, points: 1 }, { letter: 'T', count: 6, points: 1 },
+            { letter: 'U', count: 6, points: 1 }, { letter: 'V', count: 2, points: 4 },
+            { letter: 'W', count: 1, points: 10 }, { letter: 'X', count: 1, points: 10 },
+            { letter: 'Y', count: 1, points: 10 }, { letter: 'Z', count: 1, points: 10 }
+        ];
+
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
         }
 
-        function subscribeToClubMembersAndPresence() {
-            if (!db) return;
-            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'online_presence'), (snap) => {
-                const now = Date.now();
-                onlinePlayersMap = {};
-                snap.forEach(d => {
-                    const data = d.data();
-                    if (now - (data.lastSeen || 0) < 180000) {
-                        onlinePlayersMap[d.id] = data;
-                    }
-                });
-                renderOnlinePlayersList();
-            });
+        function playWoodSound(type = 'place') {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(type === 'win' ? 520 : 240, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(type === 'win' ? 780 : 120, audioCtx.currentTime + 0.09);
+                gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } catch (e) {}
+        }
 
-            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'club_members'), (snap) => {
-                const list = [];
-                snap.forEach(d => list.push(d.data()));
-                if (list.length) {
-                    registeredMembers = list;
-                    saveLocalMembers();
+        const gameState = {
+            mode: 'solo',
+            botLevel: 'club',
+            board: Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null)),
+            tempPlacements: [],
+            bag: [],
+            players: [],
+            currentPlayerIndex: 0,
+            turnNumber: 1,
+            selectedRackIndex: null,
+            pendingJokerPlacement: null,
+            lastPlayedCoords: [],
+            lastMoveIsOpponent: false,
+            history: [],
+            recentGames: []
+        };
+
+        function createFreshBag() {
+            const bag = [];
+            TILE_DISTRIBUTION.forEach(item => {
+                for (let i = 0; i < item.count; i++) {
+                    bag.push({ letter: item.letter, points: item.points, isJoker: !!item.isJoker });
                 }
             });
+            for (let i = bag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [bag[i], bag[j]] = [bag[j], bag[i]];
+            }
+            return bag;
         }
 
-        function renderOnlinePlayersList() {
-            const players = Object.values(onlinePlayersMap);
-            const countBadge = document.getElementById('online-players-count');
-            const mobLabel = document.getElementById('mobile-online-tab-label');
-            if (countBadge) countBadge.textContent = `${Math.max(1, players.length)} en ligne`;
-            if (mobLabel) mobLabel.textContent = `En ligne (${Math.max(1, players.length)})`;
-
-            const html = players.length
-                ? players.map(p => `
-                    <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-linDark">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <div class="w-7 h-7 rounded-lg overflow-hidden shrink-0">${renderAvatarHtml(p.avatarId)}</div>
-                            <span class="font-bold text-boisDark truncate">${p.username}</span>
-                        </div>
-                        <button type="button" onclick="sendDuelChallengeTo('${p.username.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-terracotta/15 hover:bg-terracotta/25 text-terracotta text-[10px] font-bold shrink-0">⚔️ Défier</button>
-                    </div>
-                `).join('')
-                : `<p class="text-bois/75 italic p-2">Vous êtes actuellement connecté au salon.</p>`;
-
-            const deskList = document.getElementById('online-players-list');
-            const mobList = document.getElementById('mobile-online-players-list');
-            if (deskList) deskList.innerHTML = html;
-            if (mobList) mobList.innerHTML = html;
-        }
-
-        function subscribeToClubRooms() {
-            if (!db) return;
-            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'club_rooms'), (snap) => {
-                openRoomsList = [];
-                snap.forEach(d => openRoomsList.push({ id: d.id, ...d.data() }));
-                renderLobbyRoomsList();
-            });
-        }
-
-        function syncAllClubDataForDashboard() {
-            const activeGamesEl = document.getElementById('admin-stat-active-games');
-            const membersEl = document.getElementById('admin-stat-members');
-            const onlineEl = document.getElementById('admin-stat-online');
-            const topPlayerEl = document.getElementById('admin-stat-top-player');
-
-            if (activeGamesEl) activeGamesEl.textContent = String(Math.max(1, openRoomsList.length));
-            if (membersEl) membersEl.textContent = String(registeredMembers.length);
-            if (onlineEl) onlineEl.textContent = String(Math.max(1, Object.keys(onlinePlayersMap).length));
-            if (topPlayerEl) topPlayerEl.textContent = gameState.players[0]?.name || 'Mme Laurence';
-
-            updateDictionaryBadgesUI(null);
-            updateGoogleSitesExportSummary();
-            const allMembersHtml = registeredMembers.length
-                ? registeredMembers.map(m => {
-                    const isOnline = !!onlinePlayersMap[m.username.toLowerCase().replace(/[^a-z0-9]/g, '_')];
-                    return `
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-lin/40 border border-linDark">
-                            <div class="flex items-center gap-2">
-                                <div class="w-7 h-7 rounded-lg overflow-hidden">${renderAvatarHtml(m.avatarId)}</div>
-                                <span class="font-bold text-boisDark">${m.username}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOnline ? 'bg-sauge/20 text-saugeDark' : 'bg-lin text-bois/70'}">
-                                ${isOnline ? '🟢 En ligne' : '⚪ Hors ligne'}
-                            </span>
-                        </div>
-                    `;
-                }).join('')
-                : `<p class="text-bois/70 italic">Aucun membre inscrit pour le moment.</p>`;
-
-            const list1 = document.getElementById('admin-all-members-list');
-            const list2 = document.getElementById('admin-profile-members-list');
-            if (list1) list1.innerHTML = allMembersHtml;
-            if (list2) list2.innerHTML = allMembersHtml;
-
-            const badge1 = document.getElementById('admin-members-summary-badge');
-            const badge2 = document.getElementById('admin-profile-members-badge');
-            if (badge1) badge1.textContent = `${registeredMembers.length} membre(s)`;
-            if (badge2) badge2.textContent = `${registeredMembers.length} membre(s)`;
-
-            const roomsEl = document.getElementById('admin-open-rooms-list');
-            const roomsBadge = document.getElementById('admin-open-rooms-count-badge');
-            if (roomsBadge) roomsBadge.textContent = `${openRoomsList.length} salon(s)`;
-            if (roomsEl) {
-                roomsEl.innerHTML = openRoomsList.length
-                    ? openRoomsList.map(r => `
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-lin/40 border border-linDark">
-                            <span class="font-bold text-boisDark">${r.name} (${r.players?.length || 1}/${r.maxPlayers})</span>
-                            <span class="text-[10px] font-semibold text-ardoise">${r.isPrivate ? '🔒 Code ' + r.code : '🌐 Public'}</span>
-                        </div>
-                    `).join('')
-                    : `<p class="text-bois/70 italic">Aucun salon multijoueur ouvert.</p>`;
+        function drawTilesForPlayer(player, count) {
+            while (player.rack.length < 7 && gameState.bag.length > 0 && count > 0) {
+                player.rack.push(gameState.bag.pop());
+                count--;
             }
         }
 
@@ -2802,9 +2883,12 @@
 
         function buildStandaloneGoogleSitesHtml() {
             const allCustomWords = Array.from(DICTIONNAIRE_SCRABBLE).filter(w => !BASE_WORDS.includes(w));
+            let savedCloudCfg = null;
+            try { savedCloudCfg = JSON.parse(localStorage.getItem(CUSTOM_CLOUD_CFG_KEY) || 'null'); } catch (e) {}
             const bundlePayload = JSON.stringify({
                 customWords: allCustomWords,
-                customImages: customImagesMap || {}
+                customImages: customImagesMap || {},
+                cloudConfig: savedCloudCfg
             });
 
             // Récupère le document HTML complet et injecte le bundle (photos PNG + dictionnaires)
@@ -2868,111 +2952,155 @@
         }
 
         // ---------------------------------------------------------------------
-        // 6. MOTEUR DE JEU DE LETTRES 15x15 (PLATEAU, CHEVALET, BOT, VALIDATION)
+        // 5. PRÉSENCE EN LIGNE, SALONS & TABLEAU DE BORD ADMIN
         // ---------------------------------------------------------------------
-        const BOARD_SIZE = 15;
-        const TILE_DISTRIBUTION = [
-            { letter: '', count: 2, points: 0 }, // 2 Jokers
-            { letter: 'A', count: 9, points: 1 }, { letter: 'B', count: 2, points: 3 },
-            { letter: 'C', count: 2, points: 3 }, { letter: 'D', count: 3, points: 2 },
-            { letter: 'E', count: 15, points: 1 }, { letter: 'F', count: 2, points: 4 },
-            { letter: 'G', count: 2, points: 2 }, { letter: 'H', count: 2, points: 4 },
-            { letter: 'I', count: 8, points: 1 }, { letter: 'J', count: 1, points: 8 },
-            { letter: 'K', count: 1, points: 10 }, { letter: 'L', count: 5, points: 1 },
-            { letter: 'M', count: 3, points: 2 }, { letter: 'N', count: 6, points: 1 },
-            { letter: 'O', count: 6, points: 1 }, { letter: 'P', count: 2, points: 3 },
-            { letter: 'Q', count: 1, points: 8 }, { letter: 'R', count: 6, points: 1 },
-            { letter: 'S', count: 6, points: 1 }, { letter: 'T', count: 6, points: 1 },
-            { letter: 'U', count: 6, points: 1 }, { letter: 'V', count: 2, points: 4 },
-            { letter: 'W', count: 1, points: 10 }, { letter: 'X', count: 1, points: 10 },
-            { letter: 'Y', count: 1, points: 10 }, { letter: 'Z', count: 1, points: 10 }
-        ];
+        function renderOnlinePlayersList() {
+            const players = Object.values(onlinePlayersMap);
+            const countBadge = document.getElementById('online-players-count');
+            const mobLabel = document.getElementById('mobile-online-tab-label');
+            if (countBadge) countBadge.textContent = `${players.length} en ligne`;
+            if (mobLabel) mobLabel.textContent = `En ligne (${players.length})`;
 
-        const SPECIAL_CELLS = {};
-        [
-            '0,0','0,7','0,14','7,0','7,14','14,0','14,7','14,14'
-        ].forEach(k => SPECIAL_CELLS[k] = 'TW');
-        [
-            '1,1','2,2','3,3','4,4','1,13','2,12','3,11','4,10',
-            '13,1','12,2','11,3','10,4','13,13','12,12','11,11','10,10'
-        ].forEach(k => SPECIAL_CELLS[k] = 'DW');
-        SPECIAL_CELLS['7,7'] = 'STAR';
-        [
-            '1,5','1,9','5,1','5,5','5,9','5,13','9,1','9,5','9,9','9,13','13,5','13,9'
-        ].forEach(k => SPECIAL_CELLS[k] = 'TL');
-        [
-            '0,3','0,11','2,6','2,8','3,0','3,7','3,14','6,2','6,6','6,8','6,12',
-            '7,3','7,11','8,2','8,6','8,8','8,12','11,0','11,7','11,14','12,6','12,8','14,3','14,11'
-        ].forEach(k => SPECIAL_CELLS[k] = 'DL');
+            const html = players.length
+                ? players.map(p => `
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-linDark">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <div class="w-6 h-6 rounded-lg overflow-hidden shrink-0">${renderAvatarHtml(p.avatarId || 'pooky')}</div>
+                            <span class="font-bold text-boisDark truncate">${p.username}</span>
+                        </div>
+                        <span class="w-2 h-2 rounded-full bg-sauge shrink-0"></span>
+                    </div>
+                `).join('')
+                : `<p class="text-bois/75 italic text-center py-2">Aucun joueur connecté.</p>`;
 
-        let gameState = {
-            mode: 'solo',
-            botLevel: 'club',
-            board: Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null)),
-            tempPlacements: [], // { r, c, tile, rackIndex }
-            bag: [],
-            players: [],
-            currentPlayerIndex: 0,
-            turnNumber: 1,
-            history: [],
-            lastPlayedCoords: [],
-            lastMoveIsOpponent: false,
-            selectedRackIndex: null,
-            pendingJokerPlacement: null,
-            soundEnabled: true,
-            recentGames: []
-        };
+            const listEl = document.getElementById('online-players-list');
+            const mobListEl = document.getElementById('mobile-online-players-list');
+            if (listEl) listEl.innerHTML = html;
+            if (mobListEl) mobListEl.innerHTML = html;
+        }
 
-        // Audio synthétiseur doux pour le bois (Tone/WebAudio natif sans fichier externe)
-        function playWoodSound(type = 'place') {
-            if (!gameState.soundEnabled) return;
+        function subscribeToClubMembersAndPresence() {
+            if (!db) return;
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = type === 'win' ? 'triangle' : 'sine';
-                osc.frequency.setValueAtTime(type === 'place' ? 320 : (type === 'win' ? 520 : 210), ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(type === 'place' ? 140 : 680, ctx.currentTime + 0.09);
-                gain.gain.setValueAtTime(0.12, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.11);
-            } catch (e) {}
-        }
-
-        function toggleSound() {
-            gameState.soundEnabled = !gameState.soundEnabled;
-            const icon = document.getElementById('sound-icon');
-            if (icon) icon.textContent = gameState.soundEnabled ? '🔊' : '🔇';
-        }
-
-        function createFreshBag() {
-            const bag = [];
-            let uid = 1;
-            TILE_DISTRIBUTION.forEach(item => {
-                for (let i = 0; i < item.count; i++) {
-                    bag.push({
-                        id: `t_${uid++}`,
-                        letter: item.letter,
-                        points: item.points,
-                        isJoker: item.letter === '',
-                        assignedLetter: item.letter
+                const presCol = collection(db, 'artifacts', appId, 'public', 'data', 'online_presence');
+                onSnapshot(presCol, (snap) => {
+                    snap.forEach(docSnap => {
+                        const data = docSnap.data();
+                        if (data && data.username) {
+                            onlinePlayersMap[docSnap.id] = data;
+                        }
                     });
-                }
-            });
-            for (let i = bag.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [bag[i], bag[j]] = [bag[j], bag[i]];
+                    renderOnlinePlayersList();
+                    syncAllClubDataForDashboard();
+                });
+
+                const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'club_members');
+                onSnapshot(membersCol, (snap) => {
+                    snap.forEach(docSnap => {
+                        const m = docSnap.data();
+                        if (m && m.username && !registeredMembers.some(x => x.username.toLowerCase() === m.username.toLowerCase())) {
+                            registeredMembers.push(m);
+                        }
+                    });
+                    saveLocalMembers();
+                    syncAllClubDataForDashboard();
+                });
+            } catch (e) {
+                console.warn("Erreur écoute présence/membres :", e);
             }
-            return bag;
         }
 
-        function drawTilesForPlayer(player, count) {
-            while (player.rack.length < 7 && gameState.bag.length > 0 && count > 0) {
-                player.rack.push(gameState.bag.pop());
-                count--;
+        function subscribeToClubRooms() {
+            if (!db) return;
+            try {
+                const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'club_rooms');
+                onSnapshot(roomsCol, (snap) => {
+                    const rooms = [];
+                    snap.forEach(docSnap => {
+                        rooms.push(docSnap.data());
+                    });
+                    if (rooms.length) {
+                        openRoomsList = rooms;
+                        renderLobbyRoomsList();
+                        syncAllClubDataForDashboard();
+                    }
+                });
+            } catch (e) {
+                console.warn("Erreur écoute salons :", e);
+            }
+        }
+
+        function syncAllClubDataForDashboard() {
+            const onlineCount = Object.keys(onlinePlayersMap).length || 1;
+            const membersCount = registeredMembers.length;
+
+            const statMembers = document.getElementById('admin-stat-members');
+            const statOnline = document.getElementById('admin-stat-online');
+            const statActive = document.getElementById('admin-stat-active-games');
+            if (statMembers) statMembers.textContent = String(membersCount);
+            if (statOnline) statOnline.textContent = String(onlineCount);
+            if (statActive) statActive.textContent = String(Math.max(1, openRoomsList.length));
+
+            const summaryBadge = document.getElementById('admin-members-summary-badge');
+            const profBadge = document.getElementById('admin-profile-members-badge');
+            if (summaryBadge) summaryBadge.textContent = `${membersCount} membre(s)`;
+            if (profBadge) profBadge.textContent = `${onlineCount} en ligne`;
+
+            const membersHtml = registeredMembers.length
+                ? registeredMembers.map(m => {
+                    const isOnline = Object.values(onlinePlayersMap).some(o => o.username.toLowerCase() === m.username.toLowerCase());
+                    return `
+                        <div class="flex items-center justify-between p-2 rounded-xl bg-lin/40 border border-linDark">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-6 h-6 rounded-lg overflow-hidden shrink-0">${renderAvatarHtml(m.avatarId)}</div>
+                                <span class="font-bold text-boisDark truncate">${m.username}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOnline ? 'bg-sauge/20 text-saugeDark' : 'bg-lin text-bois/70'}">
+                                ${isOnline ? '🟢 En ligne' : '⚪ Hors ligne'}
+                            </span>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-bois/70 italic text-center py-2">Aucun membre inscrit pour le moment.</p>`;
+
+            const allMembersList = document.getElementById('admin-all-members-list');
+            const profMembersList = document.getElementById('admin-profile-members-list');
+            if (allMembersList) allMembersList.innerHTML = membersHtml;
+            if (profMembersList) profMembersList.innerHTML = membersHtml;
+
+            const roomsBadge = document.getElementById('admin-open-rooms-count-badge');
+            const roomsListEl = document.getElementById('admin-open-rooms-list');
+            if (roomsBadge) roomsBadge.textContent = `${openRoomsList.length} salon(s)`;
+            if (roomsListEl) {
+                roomsListEl.innerHTML = openRoomsList.length
+                    ? openRoomsList.map(r => `
+                        <div class="flex items-center justify-between p-2 rounded-xl bg-lin/40 border border-linDark">
+                            <span class="font-bold text-boisDark truncate">${r.name} ${r.isPrivate ? `(Code: ${r.code})` : ''}</span>
+                            <span class="text-[10px] font-semibold text-bois/75">${r.players?.length || 1}/${r.maxPlayers}</span>
+                        </div>
+                    `).join('')
+                    : `<p class="text-bois/70 italic text-center py-2">Aucun salon ouvert.</p>`;
+            }
+
+            updateGoogleSitesExportSummary();
+        }
+
+        async function syncOwnPresenceNow() {
+            const name = currentAccount ? currentAccount.username : 'Visiteur';
+            const avatarId = currentAccount ? currentAccount.avatarId : 'pooky';
+            const key = name.toLowerCase().replace(/[^a-z0-9]/g, '_') || 'visiteur';
+            const entry = {
+                username: name,
+                avatarId,
+                isAdmin: !!currentAccount?.isAdmin,
+                lastSeen: Date.now()
+            };
+            onlinePlayersMap[key] = entry;
+            renderOnlinePlayersList();
+            if (cloudReady && db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'online_presence', key), entry);
+                } catch (e) {}
             }
         }
 
@@ -3128,10 +3256,11 @@
             const currentPlayer = gameState.players[gameState.currentPlayerIndex];
             if (!currentPlayer || currentPlayer.isBot) return;
 
-            // Si une tuile temporaire est déjà sur cette case, on la reprend sur le chevalet
+            // Si une tuile temporaire est déjà sur cette case, on la reprend dans le chevalet
             const existingTempIdx = gameState.tempPlacements.findIndex(tp => tp.r === r && tp.c === c);
             if (existingTempIdx !== -1) {
-                gameState.tempPlacements.splice(existingTempIdx, 1);
+                const [removed] = gameState.tempPlacements.splice(existingTempIdx, 1);
+                gameState.selectedRackIndex = removed.rackIndex;
                 playWoodSound('place');
                 renderBoard();
                 renderRack();
@@ -3940,6 +4069,7 @@
             toggleAdminPwdVisibility,
             handleLoginAdmin,
             handleLoginMember,
+            handleChangePasswordInProfile,
             logoutMember,
             selectRegisterAvatar,
             regenerateUsernameChoices,
@@ -3954,6 +4084,7 @@
             handleAdminUploadTxtDictionaries,
             handleAdminDashboardAddWord,
             saveAdminGeminiApiKey,
+            saveAdminCustomCloudConfig,
             handleSinglePngUpload,
             handleBulkUploadClubPngs,
             resetCustomClubImages,
